@@ -1,0 +1,8 @@
+{
+  "name": "Central de Pedidos — Alternativa & OPD",
+  "description": "Central web corporativa para consulta, análise comercial e gestão de pedidos de venda integrada ao SQL Server (Alternativa e OPD).",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

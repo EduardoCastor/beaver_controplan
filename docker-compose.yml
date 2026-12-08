@@ -1,0 +1,41 @@
+﻿services:
+  beaver-controplan:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: beaver-controplan
+
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+
+    volumes:
+      - beaver_controplan_data:/app/data
+
+    networks:
+      - n8n_default
+
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=n8n_default"
+
+      - "traefik.http.routers.beaver-controplan.rule=Host(`pedidos.beaverstraining.com.br`)"
+      - "traefik.http.routers.beaver-controplan.entrypoints=websecure"
+      - "traefik.http.routers.beaver-controplan.tls=true"
+      - "traefik.http.routers.beaver-controplan.tls.certresolver=mytlschallenge"
+
+      - "traefik.http.services.beaver-controplan.loadbalancer.server.port=3000"
+
+volumes:
+  beaver_controplan_data:
+    name: beaver_controplan_data
+
+networks:
+  n8n_default:
+    external: true

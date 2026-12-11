@@ -120,28 +120,27 @@ export function OrderDetailDrawer({
                     <InfoField label="Loja" value={`Loja ${resumo.lojaId} — ${resumo.lojaNome}`} />
                     <InfoField label="Data do Pedido" value={formatDateTimeSP(resumo.data, timezone)} mono />
                     <InfoField
-                      label="Origem do Registro"
-                      value={resumo.origem === 'PRE_VENDA' ? 'dbo.PreVendaNota' : 'dbo.NotaVenda'}
-                      mono
+                      label="Tipo de Lançamento"
+                      value={resumo.origem === 'PRE_VENDA' ? 'Pré-Venda' : 'Venda Direta Efetivada'}
                     />
                     <InfoField
-                      label="Situação Operacional"
+                      label="Situação Comercial"
                       value={`${resumo.situacaoLabel} (${resumo.statusCodigo} - ${resumo.statusDescricao})`}
                     />
                     <InfoField label="Cliente" value={resumo.clienteNome} />
                     <InfoField label="CPF / CNPJ" value={formatCpfCnpj(resumo.clienteCpfCnpj)} mono />
                     <InfoField label="Vendedor" value={resumo.vendedorNome || 'Não informado'} />
                     <InfoField
-                      label="Pré-Venda ID (PreVendaNotaID)"
+                      label="Código da Pré-Venda"
                       value={resumo.preVendaNotaId ? String(resumo.preVendaNotaId) : 'Não aplicável'}
                       mono
                     />
                     <InfoField
-                      label="Venda Efetivada ID (NotaVendaId)"
+                      label="Código da Venda Efetivada"
                       value={resumo.notaVendaId ? String(resumo.notaVendaId) : 'Ainda não efetivada'}
                       mono
                     />
-                    <InfoField label="DAV Número" value={resumo.davNumero || '—'} mono />
+                    <InfoField label="Número DAV" value={resumo.davNumero || '—'} mono />
                   </div>
 
                   <div className="pt-4 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-5 gap-4">
@@ -155,11 +154,11 @@ export function OrderDetailDrawer({
                   {resumo.ehMarketplace && (
                     <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
                       <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-3">
-                        Origem E-commerce / Marketplace (dbo.DetalheSite)
+                        Origem E-commerce / Marketplace
                       </h3>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <InfoField label="ID Pedido Marketplace" value={resumo.marketplaceOrderId || '—'} mono />
-                        <InfoField label="Canal / Origem" value={resumo.marketplaceOrigem || 'Site / Marketplace'} />
+                        <InfoField label="Número no Marketplace" value={resumo.marketplaceOrderId || '—'} mono />
+                        <InfoField label="Canal de Venda" value={resumo.marketplaceOrigem || 'Site / Marketplace'} />
                         <InfoField label="Transportadora" value={resumo.transportadoraNome || '—'} />
                       </div>
                     </div>
@@ -174,15 +173,14 @@ export function OrderDetailDrawer({
                     </p>
                   </div>
 
-                  {/* Estrutura preparada para futura integração n8n/API (§12) */}
                   <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
                     <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-3">
-                      Sincronização Externa (Preparado para futura integração n8n / API)
+                      Sincronização Externa
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                      <InfoField label="Situação da Integração" value="Aguardando implantação (n8n)" />
+                      <InfoField label="Situação da Integração" value="Aguardando ativação" />
                       <InfoField
-                        label="ID no Sistema de Destino"
+                        label="Código no Sistema de Destino"
                         value={resumo.integracao.destinoPedidoId || '—'}
                         mono
                       />
@@ -196,7 +194,7 @@ export function OrderDetailDrawer({
                         mono
                       />
                       <InfoField
-                        label="Retorno da API"
+                        label="Retorno"
                         value={resumo.integracao.mensagemRetorno || 'Somente consulta nesta versão'}
                       />
                     </div>
@@ -269,8 +267,8 @@ export function OrderDetailDrawer({
                 <div className="space-y-4">
                   <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
                     {resumo.origem === 'NOTA_VENDA'
-                      ? 'Nota semântica: Em dbo.NotaVendaPgto, o indicador Pago = 1 indica forma de pagamento confirmada no fechamento da venda/PDV (não garante liquidação bancária de parcelas futuras de boleto).'
-                      : 'Nota semântica: Em dbo.PreVendaPgto, modalidades faturadas (boletos) costumam registrar Pago = 0 até o faturamento/baixa financeira.'}
+                      ? 'Observação: na venda efetivada, a confirmação de pagamento indica que a forma de pagamento foi fechada no caixa (parcelas futuras em boleto continuam sujeitas à compensação bancária).'
+                      : 'Observação: na pré-venda, modalidades faturadas (como boletos) costumam permanecer em aberto até a compensação financeira.'}
                   </div>
 
                   <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
@@ -282,7 +280,7 @@ export function OrderDetailDrawer({
                           <th className="py-2.5 px-3 font-medium">Vencimento</th>
                           <th className="py-2.5 px-3 font-medium text-right">Valor</th>
                           <th className="py-2.5 px-3 font-medium">Situação</th>
-                          <th className="py-2.5 px-3 font-medium">Indicador Pago (ERP)</th>
+                          <th className="py-2.5 px-3 font-medium">Confirmado no Caixa</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -308,8 +306,8 @@ export function OrderDetailDrawer({
                                 {formatCurrencyBRL(pg.valorLiquido)}
                               </td>
                               <td className="py-2.5 px-3">{pg.situacaoPagamentoLabel}</td>
-                              <td className="py-2.5 px-3 font-mono">
-                                {pg.pagoNoErp ? 'Sim (Pago = 1)' : 'Não (Pago = 0)'}
+                              <td className="py-2.5 px-3">
+                                {pg.pagoNoErp ? 'Sim' : 'Não'}
                               </td>
                             </tr>
                           ))
@@ -338,7 +336,7 @@ export function OrderDetailDrawer({
                 <div className="space-y-5">
                   {detail.cliente.clienteBalcao && (
                     <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-xs text-amber-900 dark:text-amber-200">
-                      Pedido registrado sem vínculo de cadastro completo (`clienteId IS NULL`), exibindo os dados informados nos campos de balcão do cabeçalho.
+                      Pedido registrado para cliente de balcão sem cadastro completo vinculado, exibindo os dados informados no pedido.
                     </div>
                   )}
 
@@ -380,13 +378,13 @@ export function OrderDetailDrawer({
                 <div className="space-y-4">
                   {!detail.documentoFiscal.notaFiscalId ? (
                     <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-600 dark:text-slate-400">
-                      Este pedido ainda não possui Nota Fiscal vinculada (`NotaFiscalId IS NULL`).
+                      Este pedido ainda não possui Nota Fiscal emitida ou vinculada.
                     </div>
                   ) : null}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <InfoField
-                      label="NotaFiscalId"
+                      label="Código da Nota Fiscal"
                       value={detail.documentoFiscal.notaFiscalId ? String(detail.documentoFiscal.notaFiscalId) : '—'}
                       mono
                     />
@@ -455,7 +453,7 @@ export function OrderDetailDrawer({
                           ? detail.historico.dtAlteracao
                             ? formatDateTimeSP(detail.historico.dtAlteracao, timezone)
                             : 'Não alterada após criação'
-                          : 'Não disponível na tabela dbo.NotaVenda'
+                          : 'Não disponível para venda direta'
                       }
                       mono
                     />
@@ -480,19 +478,19 @@ export function OrderDetailDrawer({
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       <InfoField
-                        label="PreVendaNotaID"
+                        label="Código da Pré-Venda"
                         value={
                           detail.historico.preVendaNotaId ? String(detail.historico.preVendaNotaId) : 'Sem pré-venda (fluxo direto OPD)'
                         }
                         mono
                       />
                       <InfoField
-                        label="NotaVendaId"
+                        label="Código da Venda Efetivada"
                         value={detail.historico.notaVendaId ? String(detail.historico.notaVendaId) : 'Sem venda efetivada'}
                         mono
                       />
                       <InfoField
-                        label="Número / Série da NotaVenda"
+                        label="Número / Série da Venda"
                         value={
                           detail.historico.notaVendaNumero
                             ? `${detail.historico.notaVendaNumero}${detail.historico.notaVendaSerie ? ` · Série ${detail.historico.notaVendaSerie}` : ''}`
@@ -501,7 +499,7 @@ export function OrderDetailDrawer({
                         mono
                       />
                       <InfoField
-                        label="Data da NotaVenda"
+                        label="Data da Venda Efetivada"
                         value={
                           detail.historico.notaVendaData
                             ? formatDateTimeSP(detail.historico.notaVendaData, timezone)
@@ -510,11 +508,11 @@ export function OrderDetailDrawer({
                         mono
                       />
                       <InfoField
-                        label="Status da NotaVenda"
+                        label="Situação da Venda Efetivada"
                         value={detail.historico.notaVendaStatusDescricao || '—'}
                       />
                       <InfoField
-                        label="NotaVenda Cancelada"
+                        label="Venda Cancelada"
                         value={detail.historico.notaVendaId ? (detail.historico.notaVendaCancelada ? 'Sim' : 'Não') : '—'}
                       />
                     </div>

@@ -131,7 +131,7 @@ export function DashboardPage({
       value: resumo ? formatNumberBR(resumo.unidadesVendidas, 0) : '—',
       extra: (
         <span className="text-[11px] text-slate-500 dark:text-slate-400">
-          Soma real de Qtd nos itens
+          Soma real das quantidades vendidas
         </span>
       ),
       preset: {},
@@ -273,7 +273,7 @@ export function DashboardPage({
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 lg:col-span-2">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
-            Participação de Marketplace (DetalheSite) vs. Venda Direta
+            Participação por Canal (Marketplace vs. Venda Direta)
           </h2>
           <MarketplaceShareChart data={data?.participacaoMarketplace || []} />
         </div>

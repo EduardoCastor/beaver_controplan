@@ -98,7 +98,7 @@ export function SettingsPage({
       setSqlDiagnostic(diag);
       await onRefreshCatalogs();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao testar conexão SQL Server.');
+      setError(err instanceof Error ? err.message : 'Falha ao testar conexão com a base da empresa.');
     } finally {
       setSqlTesting(false);
     }
@@ -160,15 +160,15 @@ export function SettingsPage({
         </div>
       )}
 
-      {/* Diagnóstico SQL Server */}
+      {/* Diagnóstico da Base de Dados */}
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Conexão Microsoft SQL Server (Somente Leitura)
+              Conexão com a Base de Dados da Empresa (Somente Leitura)
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Credenciais configuradas exclusivamente via variáveis de ambiente no servidor (`DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`).
+              Acesso configurado de forma segura no servidor para consulta de pedidos e clientes sem risco de alteração.
             </p>
           </div>
           {isAdmin && (
@@ -179,7 +179,7 @@ export function SettingsPage({
               className="h-9 px-3.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium inline-flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
             >
               <Database className="w-3.5 h-3.5" />
-              <span>{sqlTesting ? 'Testando...' : 'Testar Conexão SQL Server'}</span>
+              <span>{sqlTesting ? 'Testando...' : 'Testar Conexão'}</span>
             </button>
           )}
         </div>
@@ -193,7 +193,7 @@ export function SettingsPage({
           </div>
           {sqlDiagnostic?.serverTime && (
             <div className="mt-1 font-mono text-slate-500">
-              SYSDATETIME() no servidor: {sqlDiagnostic.serverTime}
+              Horário do servidor: {sqlDiagnostic.serverTime}
             </div>
           )}
         </div>
@@ -275,7 +275,7 @@ export function SettingsPage({
                   setForm((f) => ({ ...f, showIntegrationColumns: e.target.checked }))
                 }
               />
-              <span>Exibir coluna preparada para integração n8n/API</span>
+              <span>Exibir coluna de sincronização externa na lista de pedidos</span>
             </label>
           </div>
         </div>
@@ -292,7 +292,7 @@ export function SettingsPage({
                 className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-2"
               >
                 <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                  Loja {st.lojaId} · Origem: {st.origemPrincipal === 'PRE_VENDA' ? 'dbo.PreVendaNota' : 'dbo.NotaVenda'}
+                  Loja {st.lojaId} · Origem: {st.origemPrincipal === 'PRE_VENDA' ? 'Pré-Vendas' : 'Vendas Diretas'}
                 </div>
                 <input
                   type="text"
@@ -317,10 +317,10 @@ export function SettingsPage({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Critério de Faturamento Padrão — Loja 1 (ALTERNATIVA · <span className="font-mono">dbo.PreVendaNota</span>)
+                Critério de Faturamento Padrão — Loja 1 (ALTERNATIVA)
               </h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Defina quais códigos <span className="font-mono">cd_status</span> são considerados como faturamento efetivo nos painéis gerenciais. Pedidos cancelados ou devolvidos são excluídos automaticamente.
+                Defina quais situações comerciais são consideradas como faturamento efetivo nos painéis gerenciais. Pedidos cancelados ou devolvidos são excluídos automaticamente.
               </p>
             </div>
             {isAdmin && (
@@ -389,10 +389,10 @@ export function SettingsPage({
         <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
           <div>
             <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Classificação Dinâmica de Situações (`dbo.status`)
+              Classificação Dinâmica de Situações dos Pedidos
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Carregada diretamente do cadastro real de `dbo.status`. Ajuste aqui caso algum código do ERP mude de interpretação operacional.
+              Carregada diretamente do cadastro comercial da empresa. Ajuste aqui caso alguma situação mude de interpretação nos painéis.
             </p>
           </div>
 
@@ -401,9 +401,9 @@ export function SettingsPage({
               <thead className="bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 sticky top-0">
                 <tr>
                   <th className="py-2 px-3 font-medium">ID</th>
-                  <th className="py-2 px-3 font-medium">Código</th>
-                  <th className="py-2 px-3 font-medium">Descrição no SQL Server</th>
-                  <th className="py-2 px-3 font-medium">Classificação Operacional</th>
+                  <th className="py-2 px-3 font-medium">Sigla</th>
+                  <th className="py-2 px-3 font-medium">Descrição da Situação</th>
+                  <th className="py-2 px-3 font-medium">Classificação Comercial</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

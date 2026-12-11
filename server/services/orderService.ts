@@ -36,7 +36,7 @@ async function tryGetSqlPool(): Promise<{
     return {
       pool: null,
       configured: false,
-      errorMessage: 'SQL Server não configurado neste ambiente (DB_HOST vazio). Exibindo Modo Demonstração.',
+      errorMessage: 'Base de dados da empresa não configurada neste ambiente. Exibindo Modo Demonstração.',
     };
   }
   try {
@@ -47,7 +47,7 @@ async function tryGetSqlPool(): Promise<{
     return {
       pool: null,
       configured: true,
-      errorMessage: `SQL Server configurado mas inacessível (${msg}). Exibindo Modo Demonstração.`,
+      errorMessage: `Base de dados configurada, porém temporariamente inacessível (${msg}). Exibindo Modo Demonstração.`,
     };
   }
 }
@@ -65,7 +65,7 @@ export async function getCatalogsMeta(): Promise<CatalogosMeta> {
     dataSourceMode: 'sqlserver',
     sqlServerConfigured: true,
     sqlServerReachable: true,
-    sqlServerMessage: 'Conectado ao Microsoft SQL Server em modo somente leitura.',
+    sqlServerMessage: 'Conectado à base de dados da empresa em modo somente leitura.',
     ...catalogs,
   };
 }
@@ -263,7 +263,7 @@ export async function getDashboardMetrics(filters: OrderFilters): Promise<Dashbo
   const directOrders = orders.filter((o) => !o.ehMarketplace);
   const participacaoMarketplace = [
     {
-      canal: 'Marketplace / E-commerce (DetalheSite)',
+      canal: 'Marketplace / E-commerce',
       quantidade: mktOrders.length,
       valorTotal: Number(
         mktOrders
@@ -273,7 +273,7 @@ export async function getDashboardMetrics(filters: OrderFilters): Promise<Dashbo
       ),
     },
     {
-      canal: 'Venda Direta / Balcão / B2B',
+      canal: 'Venda Direta / Balcão',
       quantidade: directOrders.length,
       valorTotal: Number(
         directOrders
@@ -306,10 +306,10 @@ export async function getDashboardMetrics(filters: OrderFilters): Promise<Dashbo
     participacaoMarketplace,
     evolucaoValores,
     metodologia: [
-      'Loja 1 (ALTERNATIVA): contabilizada exclusivamente via dbo.PreVendaNota. A tabela dbo.NotaVenda vinculada é consultada apenas para exibir evolução fiscal e evitar dupla contagem.',
-      'Loja 2 (OPD): contabilizada exclusivamente via dbo.NotaVenda com filtro anti-duplicidade (NOT EXISTS em PreVendaNota).',
-      'Cancelamentos: identificados pela combinação de dt_cancela IS NOT NULL e códigos de cancelamento de dbo.status (incluindo NotaVenda que mantém Statusid = 10 CF).',
-      'Valor Total e Ticket Médio: consideram apenas pedidos não cancelados e não devolvidos no período filtrado.',
+      'Loja 1 (ALTERNATIVA): contabilizada a partir das pré-vendas. Quando há venda efetivada vinculada, os dados fiscais são exibidos sem dupla contagem.',
+      'Loja 2 (OPD): contabilizada pelas vendas diretas da loja, com trava automática para evitar duplicidade com pedidos da Loja 1.',
+      'Cancelamentos e devoluções: identificados automaticamente pela data de cancelamento e pela situação comercial, sendo excluídos do faturamento e do ticket médio.',
+      'Valor Total e Ticket Médio: consideram apenas pedidos válidos e não devolvidos no período filtrado.',
     ],
   };
 }

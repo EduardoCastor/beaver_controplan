@@ -376,11 +376,11 @@ export function OrdersPage({
           {/* Pedido */}
           <div>
             <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-              Nº Pedido / Marketplace
+              Número do Pedido / Canal
             </label>
             <input
               type="text"
-              placeholder="Número ou id_Order"
+              placeholder="Número ou código do canal"
               value={draftFilters.pedidoNumero || ''}
               onChange={(e) => setDraftFilters((f) => ({ ...f, pedidoNumero: e.target.value }))}
               className="w-full h-9 px-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs"
@@ -389,11 +389,11 @@ export function OrdersPage({
 
           <div>
             <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-              Identificador (ID)
+              Código Interno do Pedido
             </label>
             <input
               type="text"
-              placeholder="PreVendaID / NotaVendaId"
+              placeholder="Código da pré-venda ou venda"
               value={draftFilters.pedidoId || ''}
               onChange={(e) => setDraftFilters((f) => ({ ...f, pedidoId: e.target.value }))}
               className="w-full h-9 px-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs"
@@ -452,7 +452,7 @@ export function OrdersPage({
 
           <div>
             <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-              Código Status ERP (dbo.status)
+              Situação específica
             </label>
             <select
               value={String(draftFilters.statusId || 'todos')}
@@ -500,7 +500,7 @@ export function OrdersPage({
           {/* Marketplace */}
           <div>
             <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-              Marketplace (DetalheSite)
+              Canal de Venda
             </label>
             <select
               value={draftFilters.marketplace || 'todos'}
@@ -582,7 +582,7 @@ export function OrdersPage({
 
           <div>
             <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-              Venda Efetivada (NotaVenda)
+              Venda Efetivada
             </label>
             <select
               value={draftFilters.comVendaEfetivada || 'todos'}
@@ -595,8 +595,8 @@ export function OrdersPage({
               className="w-full h-9 px-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs"
             >
               <option value="todos">Todos</option>
-              <option value="sim">Com NotaVenda vinculada</option>
-              <option value="nao">Sem NotaVenda vinculada</option>
+              <option value="sim">Com venda efetivada</option>
+              <option value="nao">Sem venda efetivada</option>
             </select>
           </div>
         </div>
@@ -753,7 +753,7 @@ export function OrdersPage({
                         </span>
                       </td>
                       <td className={`${rowPad} px-3 font-mono whitespace-nowrap`}>
-                        {o.origem === 'PRE_VENDA' ? `PV #${o.pedidoOrigemId}` : `NV #${o.pedidoOrigemId}`}
+                        {o.origem === 'PRE_VENDA' ? `Pré-Venda #${o.pedidoOrigemId}` : `Venda #${o.pedidoOrigemId}`}
                       </td>
                       <td className={`${rowPad} px-3 font-mono tabular-nums whitespace-nowrap text-slate-600 dark:text-slate-400`}>
                         {o.notaVendaId ? `#${o.notaVendaId}` : '—'}
@@ -772,7 +772,7 @@ export function OrdersPage({
                       </td>
                       {showIntegration && (
                         <td className={`${rowPad} px-3 whitespace-nowrap text-slate-400 dark:text-slate-500`}>
-                          Aguardando n8n
+                          Aguardando integração
                         </td>
                       )}
                     </tr>

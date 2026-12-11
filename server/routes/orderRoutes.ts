@@ -41,7 +41,7 @@ orderRouter.get('/orders/:origem/:id', async (req, res, next) => {
 
     const { detail, dataSourceMode } = await getOrderDetail(origemRaw as OrigemPedido, pedidoId);
     if (!detail) {
-      throw new HttpError(404, 'Pedido não encontrado no SQL Server.');
+      throw new HttpError(404, 'Pedido não encontrado.');
     }
     res.json({ detail, dataSourceMode });
   } catch (err) {

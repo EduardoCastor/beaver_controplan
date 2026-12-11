@@ -434,7 +434,7 @@ function mapRawRowToResumo(row: RawHeaderRow, settings: AppSettings): PedidoResu
       situacao: 'NAO_CONFIGURADO',
       destinoPedidoId: null,
       ultimaSincronizacao: null,
-      mensagemRetorno: 'Integração automática com API via n8n prevista para próxima fase.',
+      mensagemRetorno: 'Sincronização automática externa prevista para próxima etapa.',
     },
   };
 }
@@ -922,7 +922,7 @@ export async function queryOrderDetailFromSql(
             ? 'Título faturado a vencer'
             : 'Pendente de confirmação',
         observacaoSemantica:
-          'Em PreVendaPgto, boletos/títulos faturados registram Pago = 0 até a baixa financeira.',
+          'Na pré-venda, boletos e títulos faturados permanecem em aberto até a compensação financeira.',
       };
     });
   } else {
@@ -976,7 +976,7 @@ export async function queryOrderDetailFromSql(
             : 'Confirmado no fechamento'
           : 'Em aberto',
         observacaoSemantica:
-          'Em NotaVendaPgto, Pago = 1 indica forma de pagamento confirmada no fechamento da venda (não liquidação bancária de parcelas futuras).',
+          'Na venda efetivada, o indicador de confirmação refere-se ao fechamento da forma de pagamento no caixa.',
       };
     });
   }
@@ -1039,7 +1039,7 @@ export async function queryOrderDetailFromSql(
           ? row.NotaVendaId
             ? 'Pré-venda da Loja 1 vinculada à venda efetivada correspondente sem duplicação de totais.'
             : 'Pré-venda da Loja 1 ainda sem venda efetivada vinculada.'
-          : 'Venda direta da Loja 2 (OPD) originada diretamente em dbo.NotaVenda (sem Dt_Alteracao na tabela).',
+          : 'Venda direta da Loja 2 (OPD) registrada diretamente no faturamento da loja.',
     },
   };
 }

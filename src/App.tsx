@@ -145,6 +145,7 @@ export default function App() {
           catalogs={catalogs}
           defaultBillingStatuses={defaultBillingStatuses}
           isAdmin={user.role === 'admin'}
+          timezone={settings?.timezone || 'America/Sao_Paulo'}
           onFiltersChange={setAnalyticsFilters}
           onResetFilters={handleResetAnalyticsFilters}
           onSaveDefaultBillingStatuses={handleSaveDefaultBillingStatuses}

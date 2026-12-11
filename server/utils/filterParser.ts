@@ -2,6 +2,8 @@ import type { Request } from 'express';
 import type {
   AnalyticsFilters,
   AnalyticsGranularity,
+  CustomerLastPurchasesQuery,
+  CustomerLastPurchaseSortBy,
   OrderFilters,
   OrigemPedido,
   SituacaoCategoria,
@@ -10,6 +12,12 @@ import type {
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const VALID_ORIGENS = new Set<OrigemPedido>(['PRE_VENDA', 'NOTA_VENDA']);
 const VALID_GRANULARITIES = new Set<AnalyticsGranularity>(['day', 'week', 'month', 'year']);
+const VALID_CUSTOMER_SORTS = new Set<CustomerLastPurchaseSortBy>([
+  'diasSemComprar',
+  'nome',
+  'data',
+  'valor',
+]);
 const VALID_SITUACOES = new Set<SituacaoCategoria>([
   'aguardando_confirmacao',
   'aguardando_pagamento',
@@ -94,6 +102,15 @@ export function parseOrderFilters(req: Request): OrderFilters {
   };
 }
 
+function parseBillingStatusesParam(raw: unknown): string[] | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const rawList = raw
+    .split(',')
+    .map((s) => s.trim().toUpperCase())
+    .filter((s) => /^[A-Z0-9_-]{1,10}$/.test(s));
+  return Array.from(new Set(rawList));
+}
+
 export function parseAnalyticsFilters(req: Request): AnalyticsFilters {
   const q = req.query;
   const base = parseOrderFilters(req);
@@ -108,15 +125,6 @@ export function parseAnalyticsFilters(req: Request): AnalyticsFilters {
   const inactiveDays =
     Number.isInteger(inactiveNum) && inactiveNum >= 1 && inactiveNum <= 3650 ? inactiveNum : 30;
 
-  let billingStatuses: string[] | undefined;
-  if (typeof q.billingStatuses === 'string') {
-    const rawList = q.billingStatuses
-      .split(',')
-      .map((s) => s.trim().toUpperCase())
-      .filter((s) => /^[A-Z0-9_-]{1,10}$/.test(s));
-    billingStatuses = Array.from(new Set(rawList));
-  }
-
   return {
     dataInicio: base.dataInicio,
     dataFim: base.dataFim,
@@ -129,7 +137,49 @@ export function parseAnalyticsFilters(req: Request): AnalyticsFilters {
     pedidoNumero: base.pedidoNumero,
     granularity,
     inactiveDays,
-    billingStatuses,
+    billingStatuses: parseBillingStatusesParam(q.billingStatuses),
   };
 }
+
+export function parseCustomerLastPurchasesQuery(req: Request): CustomerLastPurchasesQuery {
+  const q = req.query;
+  const lojaRaw = str(q.lojaId, 10);
+  let lojaId: number | 'todas' = 'todas';
+  if (lojaRaw === '1' || lojaRaw === '2') {
+    lojaId = Number(lojaRaw);
+  }
+
+  const minInactiveNum = Number(q.minInactiveDays);
+  const minInactiveDays =
+    Number.isInteger(minInactiveNum) && minInactiveNum > 0 && minInactiveNum <= 3650
+      ? minInactiveNum
+      : 0;
+
+  const sortByRaw = str(q.sortBy, 24);
+  const sortBy: CustomerLastPurchaseSortBy =
+    sortByRaw && VALID_CUSTOMER_SORTS.has(sortByRaw as CustomerLastPurchaseSortBy)
+      ? (sortByRaw as CustomerLastPurchaseSortBy)
+      : 'diasSemComprar';
+
+  const sortDir: 'asc' | 'desc' = q.sortDir === 'asc' ? 'asc' : 'desc';
+
+  const pageNum = Number(q.page);
+  const page = Number.isInteger(pageNum) && pageNum > 0 ? pageNum : 1;
+
+  const pageSizeNum = Number(q.pageSize);
+  const pageSize =
+    Number.isInteger(pageSizeNum) && pageSizeNum >= 5 && pageSizeNum <= 100 ? pageSizeNum : 15;
+
+  return {
+    search: str(q.search, 100),
+    minInactiveDays,
+    sortBy,
+    sortDir,
+    page,
+    pageSize,
+    lojaId,
+    billingStatuses: parseBillingStatusesParam(q.billingStatuses),
+  };
+}
+
 

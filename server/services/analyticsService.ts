@@ -1,19 +1,25 @@
 import { isSqlServerConfigured } from '../config/env.ts';
 import { getAppSettings } from '../config/store.ts';
 import {
+  queryDemoCustomerHistory,
+  queryDemoCustomersLastPurchases,
   queryDemoDimensions,
   queryDemoInactiveCustomersCount,
   queryDemoNewCustomersCount,
   queryDemoPeriodSummary,
   queryDemoSeries,
+  queryDemoTopCustomers,
 } from '../db/analyticsDemo.ts';
 import {
   formatBucketLabel,
+  queryCustomerHistoryFromSql,
+  queryCustomersLastPurchasesFromSql,
   queryDimensionsFromSql,
   queryInactiveCustomersCountFromSql,
   queryNewCustomersCountFromSql,
   queryPeriodSummaryFromSql,
   querySeriesFromSql,
+  queryTopCustomersFromSql,
   type PeriodSummaryAgg,
 } from '../db/queries/analyticsSql.ts';
 import { fetchStatusCatalogFromSql } from '../db/queries/ordersSql.ts';
@@ -23,10 +29,15 @@ import type {
   AnalyticsGranularity,
   AnalyticsSeriesPoint,
   AppSettings,
+  CustomerHistoryResponse,
+  CustomerLastPurchasesQuery,
+  CustomerLastPurchasesResponse,
   KpiComparison,
   OverviewAnalyticsResponse,
   PeriodRangeInfo,
   SalesDashboardResponse,
+  TopCustomerItem,
+  TopCustomersResponse,
 } from '../../src/types/erp.ts';
 
 const CACHE_TTL_MS = 30_000;
@@ -202,12 +213,12 @@ function mergeSeriesWithPrevious(
 }
 
 function buildMethodology(billingCodes: string[], period: PeriodRangeInfo): string[] {
-  const codesText = billingCodes.length ? billingCodes.join(', ') : 'nenhum código selecionado';
+  const codesText = billingCodes.length ? billingCodes.join(', ') : 'nenhuma situação selecionada';
   const lines = [
-    `Loja 1 (ALTERNATIVA · dbo.PreVendaNota): faturamento efetivo considerando apenas pedidos não cancelados/não devolvidos com cd_status em [${codesText}].`,
-    'Loja 2 (OPD · dbo.NotaVenda): faturamento efetivo considerando vendas válidas sem registro correspondente em PreVendaNota (anti-duplicidade via NotaVendaId).',
-    'Exclusões automáticas do faturamento: dt_cancela preenchido (PreVendaNota ou NotaVenda vinculada), DEVOLUCAO = 1, Statusid = 6 e códigos CN, CE, DV e AD.',
-    'Unidades vendidas calculadas pela soma real das quantidades dos itens (PreVendaProd.Qtd e NotaVendaProd.qtd), sem duplicar cabeçalhos.',
+    `Loja 1 (ALTERNATIVA): faturamento efetivo considerando apenas compras válidas com situação de faturamento em [${codesText}].`,
+    'Loja 2 (OPD): faturamento efetivo considerando vendas válidas da loja sem duplicidade com pedidos já contabilizados na Loja 1.',
+    'Exclusões automáticas: pedidos cancelados e devoluções não entram no faturamento, no ticket médio nem nos rankings de clientes.',
+    'Itens vendidos calculados pela soma real das quantidades de cada produto, sem duplicar pedidos.',
   ];
   if (period.comparacaoDisponivel && period.prevDataInicio && period.prevDataFim) {
     lines.push(
@@ -486,3 +497,146 @@ export async function getSalesDashboardAnalytics(filters: AnalyticsFilters): Pro
   setCached(cacheKey, response);
   return response;
 }
+
+export async function getTopCustomersAnalytics(filters: AnalyticsFilters): Promise<TopCustomersResponse> {
+  const settings = getAppSettings();
+  const billingCodes = resolveBillingCodes(filters, settings);
+  const period = computePeriodRange(filters.dataInicio, filters.dataFim);
+
+  const cacheKey = JSON.stringify({
+    kind: 'top-customers',
+    filters,
+    billingCodes,
+    stores: settings.stores,
+    overrides: settings.statusOverrides,
+  });
+  const cached = getCached<TopCustomersResponse>(cacheKey);
+  if (cached) return cached;
+
+  const pool = await tryGetSqlPool();
+  let dataSourceMode: 'sqlserver' | 'demo' = 'demo';
+  let items: TopCustomerItem[] = [];
+
+  if (!pool) {
+    items = queryDemoTopCustomers(filters, settings, billingCodes);
+  } else {
+    dataSourceMode = 'sqlserver';
+    const statusCatalog = await fetchStatusCatalogFromSql(pool, settings.statusOverrides);
+    items = await queryTopCustomersFromSql(pool, sql, filters, settings, billingCodes, statusCatalog);
+  }
+
+  const response: TopCustomersResponse = {
+    dataSourceMode,
+    period,
+    activeBillingStatusesLoja1: billingCodes,
+    items,
+  };
+
+  setCached(cacheKey, response);
+  return response;
+}
+
+export async function getCustomersLastPurchasesAnalytics(
+  query: CustomerLastPurchasesQuery,
+): Promise<CustomerLastPurchasesResponse> {
+  const settings = getAppSettings();
+  const billingCodes =
+    query.billingStatuses !== undefined
+      ? query.billingStatuses
+      : settings.billingStatusCodesLoja1?.length
+        ? settings.billingStatusCodesLoja1
+        : ['CF', 'EN'];
+
+  const page = Math.max(1, query.page || 1);
+  const pageSize = Math.min(100, Math.max(5, query.pageSize || 15));
+
+  const cacheKey = JSON.stringify({
+    kind: 'customers-last-purchases',
+    query: { ...query, page, pageSize },
+    billingCodes,
+    stores: settings.stores,
+  });
+  const cached = getCached<CustomerLastPurchasesResponse>(cacheKey);
+  if (cached) return cached;
+
+  const pool = await tryGetSqlPool();
+  let dataSourceMode: 'sqlserver' | 'demo' = 'demo';
+  let items: CustomerLastPurchasesResponse['items'] = [];
+  let total = 0;
+
+  if (!pool) {
+    const demo = queryDemoCustomersLastPurchases({ ...query, page, pageSize }, settings, billingCodes);
+    items = demo.items;
+    total = demo.total;
+  } else {
+    dataSourceMode = 'sqlserver';
+    const res = await queryCustomersLastPurchasesFromSql(
+      pool,
+      sql,
+      { ...query, page, pageSize },
+      settings,
+      billingCodes,
+    );
+    items = res.items;
+    total = res.total;
+  }
+
+  const response: CustomerLastPurchasesResponse = {
+    dataSourceMode,
+    activeBillingStatusesLoja1: billingCodes,
+    items,
+    total,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  };
+
+  setCached(cacheKey, response);
+  return response;
+}
+
+export async function getCustomerHistoryAnalytics(
+  clienteId: number,
+  billingStatusesOverride?: string[],
+): Promise<CustomerHistoryResponse | null> {
+  const settings = getAppSettings();
+  const billingCodes =
+    billingStatusesOverride !== undefined
+      ? billingStatusesOverride
+      : settings.billingStatusCodesLoja1?.length
+        ? settings.billingStatusCodesLoja1
+        : ['CF', 'EN'];
+
+  const cacheKey = JSON.stringify({
+    kind: 'customer-history',
+    clienteId,
+    billingCodes,
+    stores: settings.stores,
+    overrides: settings.statusOverrides,
+  });
+  const cached = getCached<CustomerHistoryResponse>(cacheKey);
+  if (cached) return cached;
+
+  const pool = await tryGetSqlPool();
+  let result: CustomerHistoryResponse | null = null;
+
+  if (!pool) {
+    result = queryDemoCustomerHistory(clienteId, settings, billingCodes);
+  } else {
+    const statusCatalog = await fetchStatusCatalogFromSql(pool, settings.statusOverrides);
+    result = await queryCustomerHistoryFromSql(
+      pool,
+      sql,
+      clienteId,
+      settings,
+      billingCodes,
+      statusCatalog,
+    );
+  }
+
+  if (result) {
+    setCached(cacheKey, result);
+  }
+  return result;
+}
+

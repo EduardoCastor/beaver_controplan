@@ -415,3 +415,106 @@ export interface SalesDashboardResponse {
   metodologia: string[];
 }
 
+export type CustomerLastPurchaseSortBy = 'diasSemComprar' | 'nome' | 'data' | 'valor';
+
+export interface CustomerLastPurchasesQuery {
+  search?: string;
+  minInactiveDays?: number;
+  sortBy?: CustomerLastPurchaseSortBy;
+  sortDir?: 'asc' | 'desc';
+  page?: number;
+  pageSize?: number;
+  lojaId?: number | 'todas';
+  billingStatuses?: string[];
+}
+
+export interface CustomerLastPurchaseItem {
+  clienteId: number;
+  clienteCodigo: string | null;
+  clienteNome: string;
+  clienteCpfCnpj: string | null;
+  dataUltimaCompra: string;
+  valorUltimaCompra: number;
+  diasSemComprar: number;
+  lojaUltimaCompraId: number;
+  lojaUltimaCompraNome: string;
+  numeroUltimoPedido: string;
+}
+
+export interface CustomerLastPurchasesResponse {
+  dataSourceMode: 'sqlserver' | 'demo';
+  activeBillingStatusesLoja1: string[];
+  items: CustomerLastPurchaseItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export interface TopCustomerItem {
+  posicao: number;
+  clienteId: number;
+  clienteCodigo: string | null;
+  clienteNome: string;
+  clienteCpfCnpj: string | null;
+  totalComprado: number;
+  numeroCompras: number;
+  ticketMedio: number;
+  ultimaCompraNoPeriodo: string;
+}
+
+export interface TopCustomersResponse {
+  dataSourceMode: 'sqlserver' | 'demo';
+  period: PeriodRangeInfo;
+  activeBillingStatusesLoja1: string[];
+  items: TopCustomerItem[];
+}
+
+export interface CustomerProfileDetail {
+  clienteId: number;
+  codigo: string | null;
+  nome: string;
+  fantasia: string | null;
+  cpfCnpj: string | null;
+  telefone: string | null;
+  email: string | null;
+  cidade: string | null;
+  uf: string | null;
+  ativo: boolean | null;
+}
+
+export interface CustomerPurchaseHistoryOrder {
+  origem: OrigemPedido;
+  pedidoOrigemId: number;
+  dataCompra: string;
+  numeroPedido: string;
+  valorCompra: number;
+  situacaoComercial: string;
+  situacaoCategoria: SituacaoCategoria;
+  statusCodigo: string;
+  ehCompraEfetiva: boolean;
+  lojaId: number;
+  lojaNome: string;
+  origemPedidoLabel: string;
+  vendedorNome: string | null;
+  ehMarketplace: boolean;
+  canalVenda: string;
+}
+
+export interface CustomerHistoryResponse {
+  dataSourceMode: 'sqlserver' | 'demo';
+  activeBillingStatusesLoja1: string[];
+  cliente: CustomerProfileDetail;
+  resumoHistorico: {
+    totalComprasEfetivas: number;
+    valorTotalHistorico: number;
+    ticketMedioHistorico: number;
+    dataUltimaCompra: string | null;
+    valorUltimaCompra: number | null;
+    diasSemComprar: number | null;
+    origensAtendidas: string[];
+  };
+  pedidos: CustomerPurchaseHistoryOrder[];
+}
+
+

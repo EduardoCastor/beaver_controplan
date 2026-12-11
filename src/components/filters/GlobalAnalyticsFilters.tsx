@@ -33,37 +33,28 @@ function toYmd(d: Date): string {
 
 type PresetId =
   | 'hoje'
-  | 'ontem'
   | '7d'
   | '15d'
   | '30d'
   | '90d'
   | 'mes_atual'
   | 'mes_anterior'
-  | 'trimestre_atual'
-  | 'ano_atual'
-  | 'ano_anterior'
-  | 'todos';
+  | 'ano_atual';
 
 const PRESET_OPTIONS: Array<{ id: PresetId; label: string }> = [
   { id: 'hoje', label: 'Hoje' },
-  { id: 'ontem', label: 'Ontem' },
-  { id: '7d', label: '7 dias' },
-  { id: '15d', label: '15 dias' },
-  { id: '30d', label: '30 dias' },
-  { id: '90d', label: '90 dias' },
+  { id: '7d', label: 'Últimos 7 dias' },
+  { id: '15d', label: 'Últimos 15 dias' },
+  { id: '30d', label: 'Últimos 30 dias' },
+  { id: '90d', label: 'Últimos 90 dias' },
   { id: 'mes_atual', label: 'Mês atual' },
   { id: 'mes_anterior', label: 'Mês anterior' },
-  { id: 'trimestre_atual', label: 'Trimestre atual' },
   { id: 'ano_atual', label: 'Ano atual' },
-  { id: 'ano_anterior', label: 'Ano anterior' },
-  { id: 'todos', label: 'Todo histórico' },
 ];
 
 export function computePresetDates(preset: PresetId): { dataInicio?: string; dataFim?: string } {
   const now = new Date();
   if (preset === 'hoje') return { dataInicio: getDateInputValue(0), dataFim: getDateInputValue(0) };
-  if (preset === 'ontem') return { dataInicio: getDateInputValue(-1), dataFim: getDateInputValue(-1) };
   if (preset === '7d') return { dataInicio: getDateInputValue(-6), dataFim: getDateInputValue(0) };
   if (preset === '15d') return { dataInicio: getDateInputValue(-14), dataFim: getDateInputValue(0) };
   if (preset === '30d') return { dataInicio: getDateInputValue(-29), dataFim: getDateInputValue(0) };
@@ -74,19 +65,7 @@ export function computePresetDates(preset: PresetId): { dataInicio?: string; dat
     const end = new Date(now.getFullYear(), now.getMonth(), 0);
     return { dataInicio: toYmd(start), dataFim: toYmd(end) };
   }
-  if (preset === 'trimestre_atual') {
-    const qStartMonth = Math.floor(now.getMonth() / 3) * 3;
-    const start = new Date(now.getFullYear(), qStartMonth, 1);
-    return { dataInicio: toYmd(start), dataFim: getDateInputValue(0) };
-  }
-  if (preset === 'ano_atual') {
-    return { dataInicio: `${now.getFullYear()}-01-01`, dataFim: getDateInputValue(0) };
-  }
-  if (preset === 'ano_anterior') {
-    const yr = now.getFullYear() - 1;
-    return { dataInicio: `${yr}-01-01`, dataFim: `${yr}-12-31` };
-  }
-  return { dataInicio: undefined, dataFim: undefined };
+  return { dataInicio: `${now.getFullYear()}-01-01`, dataFim: getDateInputValue(0) };
 }
 
 export function GlobalAnalyticsFilters({
@@ -103,9 +82,11 @@ export function GlobalAnalyticsFilters({
 }: GlobalAnalyticsFiltersProps) {
   const [draft, setDraft] = useState<AnalyticsFilters>(filters);
   const [expanded, setExpanded] = useState(false);
+  const [customDateMode, setCustomDateMode] = useState(false);
   const [billingMenuOpen, setBillingMenuOpen] = useState(false);
   const [savingDefault, setSavingDefault] = useState(false);
   const popoverRef = useRef<HTMLDivElement | null>(null);
+  const startInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setDraft(filters);
@@ -166,33 +147,48 @@ export function GlobalAnalyticsFilters({
     (s) => !EXCLUDED_BILLING_CODES.has(s.cdStatus.toUpperCase()),
   );
 
+  const matchesAnyPreset = PRESET_OPTIONS.some((p) => {
+    const d = computePresetDates(p.id);
+    return (
+      (d.dataInicio || undefined) === (draft.dataInicio || undefined) &&
+      (d.dataFim || undefined) === (draft.dataFim || undefined)
+    );
+  });
+
   return (
     <form
       onSubmit={handleFormSubmit}
       className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3"
     >
-      {/* Linha principal: Período, Lojas, Granularidade, Critério Loja 1 e Ações */}
+      {/* Linha principal: Período, Lojas, Critério Loja 1 e Ações */}
       <div className="flex flex-wrap items-end gap-2.5">
         <div>
           <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-            Data Inicial
+            Data inicial
           </label>
           <input
+            ref={startInputRef}
             type="date"
             value={draft.dataInicio || ''}
-            onChange={(e) => setDraft((d) => ({ ...d, dataInicio: e.target.value || undefined }))}
+            onChange={(e) => {
+              setCustomDateMode(true);
+              setDraft((d) => ({ ...d, dataInicio: e.target.value || undefined }));
+            }}
             className="h-9 px-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs tabular-nums"
           />
         </div>
 
         <div>
           <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-            Data Final
+            Data final
           </label>
           <input
             type="date"
             value={draft.dataFim || ''}
-            onChange={(e) => setDraft((d) => ({ ...d, dataFim: e.target.value || undefined }))}
+            onChange={(e) => {
+              setCustomDateMode(true);
+              setDraft((d) => ({ ...d, dataFim: e.target.value || undefined }));
+            }}
             className="h-9 px-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs tabular-nums"
           />
         </div>
@@ -213,7 +209,7 @@ export function GlobalAnalyticsFilters({
             <option value="todas">Todas as lojas</option>
             {(catalogs?.lojas || []).map((l) => (
               <option key={l.lojaId} value={l.lojaId}>
-                Loja {l.lojaId} · {l.nomeExibicao}
+                {l.nomeExibicao}
               </option>
             ))}
           </select>
@@ -280,34 +276,31 @@ export function GlobalAnalyticsFilters({
           </div>
         )}
 
-        {/* Seletor de cd_status da Loja 1 para Faturamento */}
+        {/* Seletor comercial de situações da Loja 1 consideradas como faturamento */}
         <div className="relative" ref={popoverRef}>
           <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-            Faturamento Loja 1 (cd_status)
+            Situações de Faturamento (Loja 1)
           </label>
           <button
             type="button"
             onClick={() => setBillingMenuOpen((v) => !v)}
             className="h-9 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
           >
-            <span className="font-mono font-semibold text-blue-700 dark:text-blue-400">
-              {effectiveBillingCodes.length > 0 ? effectiveBillingCodes.join(', ') : 'Nenhum'}
+            <span className="font-semibold text-blue-700 dark:text-blue-400">
+              {effectiveBillingCodes.length > 0 ? effectiveBillingCodes.join(', ') : 'Nenhuma'}
             </span>
             <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
           </button>
 
           {billingMenuOpen && (
             <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 z-30 w-80 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg p-3 space-y-2.5">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                    Status de Faturamento — Loja 1
-                  </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Selecione quais códigos <span className="font-mono">cd_status</span> de{' '}
-                    <span className="font-mono">PreVendaNota</span> contam como faturamento. Padrão: CF e EN.
-                  </p>
+              <div>
+                <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                  Critério de Faturamento — ALTERNATIVA
                 </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  Escolha quais situações comerciais da Loja ALTERNATIVA contam como compra efetiva. Padrão: CF e EN.
+                </p>
               </div>
 
               <div className="max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg">
@@ -326,7 +319,7 @@ export function GlobalAnalyticsFilters({
                           onChange={() => toggleBillingCode(code)}
                           className="rounded border-slate-300"
                         />
-                        <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 shrink-0">
+                        <span className="font-semibold text-slate-900 dark:text-slate-100 shrink-0">
                           {code}
                         </span>
                         <span className="text-slate-600 dark:text-slate-400 truncate">
@@ -392,12 +385,15 @@ export function GlobalAnalyticsFilters({
 
           <button
             type="button"
-            onClick={onResetFilters}
+            onClick={() => {
+              setCustomDateMode(false);
+              onResetFilters();
+            }}
             className="h-9 px-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
             title="Limpar filtros e voltar aos últimos 30 dias"
           >
             <Eraser className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Limpar</span>
+            <span>Limpar filtros</span>
           </button>
 
           <button
@@ -413,10 +409,10 @@ export function GlobalAnalyticsFilters({
 
       {/* Filtros avançados expansíveis */}
       {expanded && (
-        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <div>
             <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-              Situação Agrupada
+              Situação comercial
             </label>
             <select
               value={draft.situacao || 'todas'}
@@ -438,7 +434,7 @@ export function GlobalAnalyticsFilters({
 
           <div>
             <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-              Status ERP (dbo.status)
+              Situação específica do pedido
             </label>
             <select
               value={String(draft.statusId || 'todos')}
@@ -449,7 +445,7 @@ export function GlobalAnalyticsFilters({
               }
               className="w-full h-9 px-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs"
             >
-              <option value="todos">Todos os status</option>
+              <option value="todos">Todas</option>
               {(catalogs?.statusCatalogo || []).map((st) => (
                 <option key={st.statusId} value={st.statusId}>
                   {st.cdStatus} · {st.dsStatus}
@@ -460,7 +456,7 @@ export function GlobalAnalyticsFilters({
 
           <div>
             <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-              Cliente (Nome / CPF / CNPJ)
+              Cliente (Nome, Código ou CPF/CNPJ)
             </label>
             <input
               type="text"
@@ -473,20 +469,7 @@ export function GlobalAnalyticsFilters({
 
           <div>
             <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-              Produto (Código / Descrição)
-            </label>
-            <input
-              type="text"
-              placeholder="Buscar produto..."
-              value={draft.produtoBusca || ''}
-              onChange={(e) => setDraft((d) => ({ ...d, produtoBusca: e.target.value }))}
-              className="w-full h-9 px-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-              Nº Pedido / Marketplace
+              Número do pedido
             </label>
             <input
               type="text"
@@ -508,13 +491,17 @@ export function GlobalAnalyticsFilters({
         {PRESET_OPTIONS.map((p) => {
           const dates = computePresetDates(p.id);
           const isActive =
+            !customDateMode &&
             (dates.dataInicio || undefined) === (draft.dataInicio || undefined) &&
             (dates.dataFim || undefined) === (draft.dataFim || undefined);
           return (
             <button
               key={p.id}
               type="button"
-              onClick={() => applyPartial(dates)}
+              onClick={() => {
+                setCustomDateMode(false);
+                applyPartial(dates);
+              }}
               className={`h-7 px-2.5 rounded-md text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 isActive
                   ? 'bg-slate-900 text-white dark:bg-blue-600'
@@ -525,6 +512,20 @@ export function GlobalAnalyticsFilters({
             </button>
           );
         })}
+        <button
+          type="button"
+          onClick={() => {
+            setCustomDateMode(true);
+            startInputRef.current?.focus();
+          }}
+          className={`h-7 px-2.5 rounded-md text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+            customDateMode || !matchesAnyPreset
+              ? 'bg-slate-900 text-white dark:bg-blue-600'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+          }`}
+        >
+          Personalizado
+        </button>
       </div>
     </form>
   );

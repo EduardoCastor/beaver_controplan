@@ -3,6 +3,9 @@ import type {
   AppSettings,
   AuthUser,
   CatalogosMeta,
+  CustomerHistoryResponse,
+  CustomerLastPurchasesQuery,
+  CustomerLastPurchasesResponse,
   DashboardMetrics,
   OrderFilters,
   OrdersPagedResponse,
@@ -10,6 +13,7 @@ import type {
   OverviewAnalyticsResponse,
   PedidoDetalhe,
   SalesDashboardResponse,
+  TopCustomersResponse,
   UserRole,
 } from '../types/erp';
 
@@ -120,6 +124,42 @@ export const apiClient = {
   getSalesDashboardAnalytics: (filters: AnalyticsFilters) => {
     const qs = buildAnalyticsQueryString(filters);
     return apiRequest<SalesDashboardResponse>(`/api/analytics/sales${qs ? `?${qs}` : ''}`);
+  },
+
+  getTopCustomers: (filters: AnalyticsFilters) => {
+    const qs = buildAnalyticsQueryString(filters);
+    return apiRequest<TopCustomersResponse>(`/api/analytics/customers/top${qs ? `?${qs}` : ''}`);
+  },
+
+  getCustomersLastPurchases: (query: CustomerLastPurchasesQuery) => {
+    const params = new URLSearchParams();
+    if (query.search?.trim()) params.set('search', query.search.trim());
+    if (query.minInactiveDays && query.minInactiveDays > 0) {
+      params.set('minInactiveDays', String(query.minInactiveDays));
+    }
+    if (query.sortBy) params.set('sortBy', query.sortBy);
+    if (query.sortDir) params.set('sortDir', query.sortDir);
+    if (query.page) params.set('page', String(query.page));
+    if (query.pageSize) params.set('pageSize', String(query.pageSize));
+    if (query.lojaId && query.lojaId !== 'todas') params.set('lojaId', String(query.lojaId));
+    if (query.billingStatuses !== undefined) {
+      params.set('billingStatuses', query.billingStatuses.join(','));
+    }
+    const qs = params.toString();
+    return apiRequest<CustomerLastPurchasesResponse>(
+      `/api/analytics/customers/last-purchases${qs ? `?${qs}` : ''}`,
+    );
+  },
+
+  getCustomerHistory: (clienteId: number, billingStatuses?: string[]) => {
+    const params = new URLSearchParams();
+    if (billingStatuses !== undefined) {
+      params.set('billingStatuses', billingStatuses.join(','));
+    }
+    const qs = params.toString();
+    return apiRequest<CustomerHistoryResponse>(
+      `/api/analytics/customers/${clienteId}/history${qs ? `?${qs}` : ''}`,
+    );
   },
 
   getOrders: (filters: OrderFilters) => {

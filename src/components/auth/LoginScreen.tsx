@@ -60,7 +60,7 @@ export function LoginScreen({ setupRequired, appName, onAuthenticated }: LoginSc
             <div>
               <h1 className="text-lg font-bold tracking-tight leading-tight">{appName}</h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Alternativa (Loja 1) · OPD (Loja 2) · SQL Server Somente Leitura
+                ALTERNATIVA (Loja 1) · OPD (Loja 2) · Inteligência Comercial
               </p>
             </div>
           </div>

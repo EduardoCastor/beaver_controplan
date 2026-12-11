@@ -72,7 +72,7 @@ export async function testSqlConnection(): Promise<SqlConnectionDiagnostic> {
     return {
       configured: false,
       reachable: false,
-      message: 'Variáveis DB_HOST / DB_NAME / DB_USER / DB_PASSWORD não configuradas. Operando em Modo Demonstração.',
+      message: 'Conexão com a base de dados da empresa não configurada neste ambiente. Operando em Modo Demonstração.',
     };
   }
 
@@ -85,7 +85,7 @@ export async function testSqlConnection(): Promise<SqlConnectionDiagnostic> {
     return {
       configured: true,
       reachable: true,
-      message: 'Conexão somente leitura com Microsoft SQL Server validada com sucesso.',
+      message: 'Conexão somente leitura com a base de dados da empresa validada com sucesso.',
       serverTime,
     };
   } catch (err) {
@@ -93,7 +93,7 @@ export async function testSqlConnection(): Promise<SqlConnectionDiagnostic> {
     return {
       configured: true,
       reachable: false,
-      message: `Não foi possível alcançar o SQL Server configurado (${raw.split('\n')[0]}).`,
+      message: `Não foi possível alcançar a base de dados configurada (${raw.split('\n')[0]}).`,
     };
   }
 }

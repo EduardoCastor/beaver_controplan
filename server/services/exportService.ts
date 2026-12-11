@@ -194,7 +194,7 @@ export async function generateExcelBuffer(
     { header: 'Vendedor', key: 'vendedorNome', width: 24 },
     { header: 'Qtd. Itens', key: 'quantidadeItens', width: 12 },
     { header: 'Valor Total (R$)', key: 'valorTotal', width: 18 },
-    { header: 'NotaVenda ID', key: 'notaVendaId', width: 14 },
+    { header: 'Código Venda Efetivada', key: 'notaVendaId', width: 22 },
     { header: 'Marketplace', key: 'marketplace', width: 14 },
     { header: 'Pedido Site ID', key: 'marketplaceOrderId', width: 18 },
     { header: 'Transportadora', key: 'transportadoraNome', width: 26 },

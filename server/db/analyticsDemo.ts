@@ -366,12 +366,12 @@ export function queryDemoDimensions(
   const dirRows = rows.filter((r) => r.isFaturamento && !r.seed.ehMarketplace);
   const participacaoCanal = [
     {
-      canal: 'Marketplace / E-commerce (DetalheSite)',
+      canal: 'Marketplace / E-commerce',
       quantidade: mktRows.length,
       valorTotal: Number(mktRows.reduce((acc, r) => acc + r.valorTotal, 0).toFixed(2)),
     },
     {
-      canal: 'Venda Direta / Balcão / B2B',
+      canal: 'Venda Direta / Balcão',
       quantidade: dirRows.length,
       valorTotal: Number(dirRows.reduce((acc, r) => acc + r.valorTotal, 0).toFixed(2)),
     },
@@ -398,3 +398,228 @@ export function queryDemoDimensions(
     distribuicaoSituacao,
   };
 }
+
+export function queryDemoTopCustomers(
+  filters: AnalyticsFilters,
+  settings: AppSettings,
+  billingCodes: string[],
+): import('../../src/types/erp.ts').TopCustomerItem[] {
+  const rows = filterDemoOrders(filters, settings, billingCodes).filter(
+    (r) => r.isFaturamento && r.seed.clienteId !== null,
+  );
+  const byClient = new Map<
+    number,
+    {
+      clienteId: number;
+      clienteCodigo: string | null;
+      clienteNome: string;
+      clienteCpfCnpj: string | null;
+      totalComprado: number;
+      numeroCompras: number;
+      ultimaCompraNoPeriodo: string;
+    }
+  >();
+
+  for (const r of rows) {
+    const cid = r.seed.clienteId!;
+    const cur = byClient.get(cid) || {
+      clienteId: cid,
+      clienteCodigo: r.seed.clienteCodigo,
+      clienteNome: r.seed.clienteNome,
+      clienteCpfCnpj: r.seed.clienteCpfCnpj,
+      totalComprado: 0,
+      numeroCompras: 0,
+      ultimaCompraNoPeriodo: r.seed.data,
+    };
+    cur.totalComprado = Number((cur.totalComprado + r.valorTotal).toFixed(2));
+    cur.numeroCompras += 1;
+    if (r.seed.data > cur.ultimaCompraNoPeriodo) {
+      cur.ultimaCompraNoPeriodo = r.seed.data;
+    }
+    byClient.set(cid, cur);
+  }
+
+  return Array.from(byClient.values())
+    .sort((a, b) => b.totalComprado - a.totalComprado || b.numeroCompras - a.numeroCompras)
+    .slice(0, 10)
+    .map((c, idx) => ({
+      posicao: idx + 1,
+      ...c,
+      ticketMedio:
+        c.numeroCompras > 0 ? Number((c.totalComprado / c.numeroCompras).toFixed(2)) : 0,
+    }));
+}
+
+export function queryDemoCustomersLastPurchases(
+  query: import('../../src/types/erp.ts').CustomerLastPurchasesQuery,
+  settings: AppSettings,
+  billingCodes: string[],
+): {
+  items: import('../../src/types/erp.ts').CustomerLastPurchaseItem[];
+  total: number;
+} {
+  const all = getDemoOrderSeeds()
+    .map((s) => enrichOrder(s, settings, billingCodes))
+    .filter((r) => {
+      if (!r.isFaturamento || r.seed.clienteId === null) return false;
+      if (query.lojaId && query.lojaId !== 'todas' && r.seed.lojaId !== query.lojaId) return false;
+      return true;
+    });
+
+  const latestByClient = new Map<number, DemoEnrichedOrder>();
+  for (const r of all) {
+    const cid = r.seed.clienteId!;
+    const prev = latestByClient.get(cid);
+    if (
+      !prev ||
+      r.seed.data > prev.seed.data ||
+      (r.seed.data === prev.seed.data && r.seed.pedidoOrigemId > prev.seed.pedidoOrigemId)
+    ) {
+      latestByClient.set(cid, r);
+    }
+  }
+
+  const todayUtc = Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+
+  let items: import('../../src/types/erp.ts').CustomerLastPurchaseItem[] = Array.from(
+    latestByClient.values(),
+  ).map((r) => {
+    const d = new Date(r.seed.data);
+    const orderUtc = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    const diasSemComprar = Math.max(0, Math.round((todayUtc - orderUtc) / 86_400_000));
+    return {
+      clienteId: r.seed.clienteId!,
+      clienteCodigo: r.seed.clienteCodigo,
+      clienteNome: r.seed.clienteNome,
+      clienteCpfCnpj: r.seed.clienteCpfCnpj,
+      dataUltimaCompra: r.seed.data,
+      valorUltimaCompra: r.valorTotal,
+      diasSemComprar,
+      lojaUltimaCompraId: r.seed.lojaId,
+      lojaUltimaCompraNome: r.lojaNome,
+      numeroUltimoPedido: r.seed.numeroPedido,
+    };
+  });
+
+  if (query.search?.trim()) {
+    const q = query.search.trim().toLowerCase();
+    const digits = q.replace(/\D/g, '');
+    items = items.filter(
+      (it) =>
+        it.clienteNome.toLowerCase().includes(q) ||
+        (it.clienteCodigo || '').toLowerCase().includes(q) ||
+        (digits.length >= 3 && (it.clienteCpfCnpj || '').replace(/\D/g, '').includes(digits)),
+    );
+  }
+
+  if (query.minInactiveDays && query.minInactiveDays > 0) {
+    items = items.filter((it) => it.diasSemComprar > query.minInactiveDays!);
+  }
+
+  const dir = query.sortDir === 'asc' ? 1 : -1;
+  items.sort((a, b) => {
+    switch (query.sortBy) {
+      case 'nome':
+        return a.clienteNome.localeCompare(b.clienteNome, 'pt-BR') * dir;
+      case 'data':
+        return a.dataUltimaCompra.localeCompare(b.dataUltimaCompra) * dir;
+      case 'valor':
+        return (a.valorUltimaCompra - b.valorUltimaCompra) * dir;
+      case 'diasSemComprar':
+      default:
+        return (a.diasSemComprar - b.diasSemComprar) * dir || a.clienteNome.localeCompare(b.clienteNome);
+    }
+  });
+
+  const total = items.length;
+  const page = Math.max(1, query.page || 1);
+  const pageSize = Math.min(100, Math.max(5, query.pageSize || 15));
+  const paged = items.slice((page - 1) * pageSize, page * pageSize);
+
+  return { items: paged, total };
+}
+
+export function queryDemoCustomerHistory(
+  clienteId: number,
+  settings: AppSettings,
+  billingCodes: string[],
+): import('../../src/types/erp.ts').CustomerHistoryResponse | null {
+  const clientOrders = getDemoOrderSeeds()
+    .map((s) => enrichOrder(s, settings, billingCodes))
+    .filter((r) => r.seed.clienteId === clienteId)
+    .sort((a, b) => b.seed.data.localeCompare(a.seed.data) || b.seed.pedidoOrigemId - a.seed.pedidoOrigemId);
+
+  if (!clientOrders.length) return null;
+  const sample = clientOrders[0].seed;
+
+  const pedidos: import('../../src/types/erp.ts').CustomerPurchaseHistoryOrder[] = clientOrders.map(
+    (r) => {
+      const canalVenda = r.seed.ehMarketplace
+        ? r.seed.marketplaceOrigem || 'E-commerce / Marketplace'
+        : 'Venda Direta';
+      return {
+        origem: r.seed.origem,
+        pedidoOrigemId: r.seed.pedidoOrigemId,
+        dataCompra: r.seed.data,
+        numeroPedido: r.seed.numeroPedido,
+        valorCompra: r.valorTotal,
+        situacaoComercial: SITUACAO_LABELS[r.situacaoCategoria],
+        situacaoCategoria: r.situacaoCategoria,
+        statusCodigo: r.seed.statusCodigo,
+        ehCompraEfetiva: r.isFaturamento,
+        lojaId: r.seed.lojaId,
+        lojaNome: r.lojaNome,
+        origemPedidoLabel: `${r.lojaNome} · ${canalVenda}`,
+        vendedorNome: r.seed.vendedorNome,
+        ehMarketplace: r.seed.ehMarketplace,
+        canalVenda,
+      };
+    },
+  );
+
+  const effective = pedidos.filter((p) => p.ehCompraEfetiva);
+  const totalComprasEfetivas = effective.length;
+  const valorTotalHistorico = Number(
+    effective.reduce((acc, p) => acc + p.valorCompra, 0).toFixed(2),
+  );
+  const ticketMedioHistorico =
+    totalComprasEfetivas > 0
+      ? Number((valorTotalHistorico / totalComprasEfetivas).toFixed(2))
+      : 0;
+  const latest = effective[0] || null;
+  const todayUtc = Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+  let diasSemComprar: number | null = null;
+  if (latest) {
+    const d = new Date(latest.dataCompra);
+    const orderUtc = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    diasSemComprar = Math.max(0, Math.round((todayUtc - orderUtc) / 86_400_000));
+  }
+
+  return {
+    dataSourceMode: 'demo',
+    activeBillingStatusesLoja1: billingCodes,
+    cliente: {
+      clienteId,
+      codigo: sample.clienteCodigo,
+      nome: sample.clienteNome,
+      fantasia: sample.clienteNome,
+      cpfCnpj: sample.clienteCpfCnpj,
+      telefone: sample.clienteTelefone,
+      email: sample.clienteEmail,
+      cidade: sample.cidade,
+      uf: sample.uf,
+      ativo: true,
+    },
+    resumoHistorico: {
+      totalComprasEfetivas,
+      valorTotalHistorico,
+      ticketMedioHistorico,
+      dataUltimaCompra: latest ? latest.dataCompra : null,
+      valorUltimaCompra: latest ? latest.valorCompra : null,
+      diasSemComprar,
+      origensAtendidas: Array.from(new Set(effective.map((p) => p.lojaNome))),
+    },
+    pedidos,
+  };
+}
+

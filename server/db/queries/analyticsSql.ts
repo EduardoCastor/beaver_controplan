@@ -713,12 +713,12 @@ export async function queryDimensionsFromSql(
   const dirRow = channelRes.recordset.find((r) => r.EhMarketplace === 0);
   const participacaoCanal = [
     {
-      canal: 'Marketplace / E-commerce (DetalheSite)',
+      canal: 'Marketplace / E-commerce',
       quantidade: Number(mktRow?.quantidade || 0),
       valorTotal: Number(mktRow?.valorTotal || 0),
     },
     {
-      canal: 'Venda Direta / Balcão / B2B',
+      canal: 'Venda Direta / Balcão',
       quantidade: Number(dirRow?.quantidade || 0),
       valorTotal: Number(dirRow?.valorTotal || 0),
     },
@@ -757,3 +757,494 @@ export async function queryDimensionsFromSql(
     distribuicaoSituacao,
   };
 }
+
+export async function queryTopCustomersFromSql(
+  pool: sql.ConnectionPool,
+  sqlLib: typeof sql,
+  filters: AnalyticsFilters,
+  settings: AppSettings,
+  billingCodes: string[],
+  statusCatalog?: StatusCatalogoItem[],
+): Promise<import('../../../src/types/erp.ts').TopCustomerItem[]> {
+  const catalog = statusCatalog || (await fetchStatusCatalogFromSql(pool, settings.statusOverrides));
+  const req = pool.request();
+  const { whereClause, loja1BillingExpr } = buildAnalyticsWhereAndInputs(
+    req,
+    sqlLib,
+    filters,
+    catalog,
+    billingCodes,
+  );
+
+  const sqlText = `
+    ${getAnalyticsBaseCte(loja1BillingExpr)}
+    SELECT TOP 10
+      b.ClienteId AS clienteId,
+      MAX(b.ClienteCodigo) AS clienteCodigo,
+      MAX(b.ClienteNome) AS clienteNome,
+      MAX(b.ClienteCpfCnpj) AS clienteCpfCnpj,
+      CAST(ISNULL(SUM(b.ValorTotal), 0) AS DECIMAL(18, 2)) AS totalComprado,
+      COUNT(*) AS numeroCompras,
+      CAST(CASE WHEN COUNT(*) > 0 THEN SUM(b.ValorTotal) / COUNT(*) ELSE 0 END AS DECIMAL(18, 2)) AS ticketMedio,
+      MAX(b.DataPedido) AS ultimaCompraNoPeriodo
+    FROM SalesOrdersBase b
+    WHERE ${whereClause}
+      AND b.IsFaturamento = 1
+      AND b.ClienteId IS NOT NULL
+    GROUP BY b.ClienteId
+    ORDER BY totalComprado DESC, numeroCompras DESC;
+  `;
+
+  const res = await req.query<{
+    clienteId: number;
+    clienteCodigo: string | null;
+    clienteNome: string | null;
+    clienteCpfCnpj: string | null;
+    totalComprado: number;
+    numeroCompras: number;
+    ticketMedio: number;
+    ultimaCompraNoPeriodo: Date;
+  }>(sqlText);
+
+  return res.recordset.map((r, idx) => ({
+    posicao: idx + 1,
+    clienteId: Number(r.clienteId),
+    clienteCodigo: r.clienteCodigo ? r.clienteCodigo.trim() : null,
+    clienteNome: (r.clienteNome || 'Cliente sem nome').trim(),
+    clienteCpfCnpj: r.clienteCpfCnpj ? r.clienteCpfCnpj.trim() : null,
+    totalComprado: Number(r.totalComprado || 0),
+    numeroCompras: Number(r.numeroCompras || 0),
+    ticketMedio: Number(r.ticketMedio || 0),
+    ultimaCompraNoPeriodo: r.ultimaCompraNoPeriodo ? new Date(r.ultimaCompraNoPeriodo).toISOString() : '',
+  }));
+}
+
+export async function queryCustomersLastPurchasesFromSql(
+  pool: sql.ConnectionPool,
+  sqlLib: typeof sql,
+  query: import('../../../src/types/erp.ts').CustomerLastPurchasesQuery,
+  settings: AppSettings,
+  billingCodes: string[],
+): Promise<{
+  items: import('../../../src/types/erp.ts').CustomerLastPurchaseItem[];
+  total: number;
+}> {
+  const req = pool.request();
+  const loja1BillingExpr = buildBillingConditionLoja1(req, sqlLib, billingCodes);
+
+  let lojaFilterL1 = '';
+  let lojaFilterL2 = '';
+  if (query.lojaId === 1) {
+    lojaFilterL2 = 'AND 1 = 0';
+  } else if (query.lojaId === 2) {
+    lojaFilterL1 = 'AND 1 = 0';
+  }
+
+  const filterConds: string[] = ['1 = 1'];
+  if (query.search?.trim()) {
+    const raw = query.search.trim();
+    const digits = raw.replace(/\D/g, '');
+    req.input('searchLike', sqlLib.VarChar(120), `%${raw}%`);
+    if (digits.length >= 3) {
+      req.input('searchDigits', sqlLib.VarChar(30), `%${digits}%`);
+      filterConds.push(
+        "(ClienteNome LIKE @searchLike OR ClienteCodigo LIKE @searchLike OR REPLACE(REPLACE(REPLACE(ISNULL(ClienteCpfCnpj, ''), '.', ''), '-', ''), '/', '') LIKE @searchDigits)",
+      );
+    } else {
+      filterConds.push('(ClienteNome LIKE @searchLike OR ClienteCodigo LIKE @searchLike)');
+    }
+  }
+
+  if (query.minInactiveDays && query.minInactiveDays > 0) {
+    req.input('minInactiveDays', sqlLib.Int, query.minInactiveDays);
+    filterConds.push('DiasSemComprar > @minInactiveDays');
+  }
+
+  const dir = query.sortDir === 'asc' ? 'ASC' : 'DESC';
+  let orderClause = 'DiasSemComprar DESC, DataUltimaCompra ASC, ClienteNome ASC';
+  switch (query.sortBy) {
+    case 'nome':
+      orderClause = `ClienteNome ${dir}, DiasSemComprar DESC`;
+      break;
+    case 'data':
+      orderClause = `DataUltimaCompra ${dir}, ClienteNome ASC`;
+      break;
+    case 'valor':
+      orderClause = `ValorUltimaCompra ${dir}, DataUltimaCompra DESC`;
+      break;
+    case 'diasSemComprar':
+    default:
+      orderClause = `DiasSemComprar ${dir}, DataUltimaCompra ${dir === 'DESC' ? 'ASC' : 'DESC'}, ClienteNome ASC`;
+      break;
+  }
+
+  const page = Math.max(1, query.page || 1);
+  const pageSize = Math.min(100, Math.max(5, query.pageSize || 15));
+  const offset = (page - 1) * pageSize;
+  req.input('offset', sqlLib.Int, offset);
+  req.input('pageSize', sqlLib.Int, pageSize);
+
+  const sqlText = `
+    WITH EffectiveCustomerOrders AS (
+      SELECT
+        p.clienteId AS ClienteId,
+        p.lojaID AS LojaID,
+        p.PreVendaNotaID AS PedidoOrigemID,
+        RTRIM(p.Numero) AS NumeroPedido,
+        p.Data AS DataPedido,
+        CAST(ISNULL(p.ValorVenda, 0) AS DECIMAL(18, 2)) AS ValorTotal
+      FROM dbo.PreVendaNota p
+      LEFT JOIN dbo.NotaVenda nv ON nv.NotaVendaId = p.NotaVendaId
+      LEFT JOIN dbo.status st ON st.Statusid = p.StatusId
+      WHERE p.lojaID = 1
+        AND p.clienteId IS NOT NULL
+        AND p.dt_cancela IS NULL
+        AND nv.dt_cancela IS NULL
+        AND ISNULL(p.DEVOLUCAO, 0) = 0
+        AND UPPER(RTRIM(ISNULL(st.cd_status, ''))) NOT IN ('CN', 'CE', 'DV', 'AD')
+        AND (${loja1BillingExpr})
+        ${lojaFilterL1}
+
+      UNION ALL
+
+      SELECT
+        nv.clienteId AS ClienteId,
+        nv.lojaID AS LojaID,
+        nv.NotaVendaId AS PedidoOrigemID,
+        RTRIM(nv.Numero) AS NumeroPedido,
+        nv.Data AS DataPedido,
+        CAST(ISNULL(nv.vl_nota, 0) AS DECIMAL(18, 2)) AS ValorTotal
+      FROM dbo.NotaVenda nv
+      LEFT JOIN dbo.status st ON st.Statusid = nv.Statusid
+      WHERE nv.lojaID = 2
+        AND nv.clienteId IS NOT NULL
+        AND nv.dt_cancela IS NULL
+        AND nv.Statusid <> 6
+        AND UPPER(RTRIM(ISNULL(st.cd_status, ''))) NOT IN ('CN', 'CE', 'DV', 'AD')
+        AND NOT EXISTS (SELECT 1 FROM dbo.PreVendaNota p WHERE p.NotaVendaId = nv.NotaVendaId)
+        ${lojaFilterL2}
+    ),
+    RankedLastPurchase AS (
+      SELECT
+        eo.*,
+        ROW_NUMBER() OVER (
+          PARTITION BY eo.ClienteId
+          ORDER BY eo.DataPedido DESC, eo.PedidoOrigemID DESC
+        ) AS rn
+      FROM EffectiveCustomerOrders eo
+    ),
+    LastPurchasePerCustomer AS (
+      SELECT
+        r.ClienteId,
+        RTRIM(c.cd_cliente) AS ClienteCodigo,
+        COALESCE(NULLIF(RTRIM(c.Nome), ''), 'Cliente sem nome') AS ClienteNome,
+        RTRIM(c.CNPJ_CPF) AS ClienteCpfCnpj,
+        r.DataPedido AS DataUltimaCompra,
+        r.ValorTotal AS ValorUltimaCompra,
+        r.LojaID AS LojaUltimaCompraId,
+        r.NumeroPedido AS NumeroUltimoPedido,
+        CASE
+          WHEN DATEDIFF(DAY, CAST(r.DataPedido AS DATE), CAST(GETDATE() AS DATE)) < 0 THEN 0
+          ELSE DATEDIFF(DAY, CAST(r.DataPedido AS DATE), CAST(GETDATE() AS DATE))
+        END AS DiasSemComprar
+      FROM RankedLastPurchase r
+      INNER JOIN dbo.cliente c ON c.clienteId = r.ClienteId
+      WHERE r.rn = 1
+    )
+    SELECT
+      ClienteId AS clienteId,
+      ClienteCodigo AS clienteCodigo,
+      ClienteNome AS clienteNome,
+      ClienteCpfCnpj AS clienteCpfCnpj,
+      DataUltimaCompra AS dataUltimaCompra,
+      ValorUltimaCompra AS valorUltimaCompra,
+      DiasSemComprar AS diasSemComprar,
+      LojaUltimaCompraId AS lojaUltimaCompraId,
+      NumeroUltimoPedido AS numeroUltimoPedido,
+      COUNT(*) OVER () AS totalRows
+    FROM LastPurchasePerCustomer
+    WHERE ${filterConds.join(' AND ')}
+    ORDER BY ${orderClause}
+    OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;
+  `;
+
+  const res = await req.query<{
+    clienteId: number;
+    clienteCodigo: string | null;
+    clienteNome: string;
+    clienteCpfCnpj: string | null;
+    dataUltimaCompra: Date;
+    valorUltimaCompra: number;
+    diasSemComprar: number;
+    lojaUltimaCompraId: number;
+    numeroUltimoPedido: string | null;
+    totalRows: number;
+  }>(sqlText);
+
+  const total = res.recordset.length > 0 ? Number(res.recordset[0].totalRows || 0) : 0;
+  const items = res.recordset.map((r) => {
+    const store = settings.stores.find((s) => s.lojaId === r.lojaUltimaCompraId);
+    return {
+      clienteId: Number(r.clienteId),
+      clienteCodigo: r.clienteCodigo ? r.clienteCodigo.trim() : null,
+      clienteNome: (r.clienteNome || 'Cliente sem nome').trim(),
+      clienteCpfCnpj: r.clienteCpfCnpj ? r.clienteCpfCnpj.trim() : null,
+      dataUltimaCompra: new Date(r.dataUltimaCompra).toISOString(),
+      valorUltimaCompra: Number(r.valorUltimaCompra || 0),
+      diasSemComprar: Number(r.diasSemComprar || 0),
+      lojaUltimaCompraId: Number(r.lojaUltimaCompraId),
+      lojaUltimaCompraNome: store?.nomeExibicao || (r.lojaUltimaCompraId === 1 ? 'ALTERNATIVA' : 'OPD'),
+      numeroUltimoPedido: (r.numeroUltimoPedido || '').trim(),
+    };
+  });
+
+  return { items, total };
+}
+
+export async function queryCustomerHistoryFromSql(
+  pool: sql.ConnectionPool,
+  sqlLib: typeof sql,
+  clienteId: number,
+  settings: AppSettings,
+  billingCodes: string[],
+  statusCatalog?: StatusCatalogoItem[],
+): Promise<import('../../../src/types/erp.ts').CustomerHistoryResponse | null> {
+  const catalog = statusCatalog || (await fetchStatusCatalogFromSql(pool, settings.statusOverrides));
+  const profileReq = pool.request();
+  profileReq.input('clienteId', sqlLib.Int, clienteId);
+
+  const profileRes = await profileReq.query<{
+    clienteId: number;
+    codigo: string | null;
+    nome: string | null;
+    fantasia: string | null;
+    cpfCnpj: string | null;
+    email: string | null;
+    telefone: string | null;
+    cidade: string | null;
+    uf: string | null;
+    ativo: boolean | null;
+  }>(`
+    SELECT TOP 1
+      c.clienteId AS clienteId,
+      RTRIM(c.cd_cliente) AS codigo,
+      COALESCE(NULLIF(RTRIM(c.Nome), ''), 'Cliente sem nome') AS nome,
+      RTRIM(c.fantasia) AS fantasia,
+      RTRIM(c.CNPJ_CPF) AS cpfCnpj,
+      RTRIM(c.Email) AS email,
+      COALESCE(
+        NULLIF(RTRIM(c.Celular), ''),
+        NULLIF(RTRIM(c.Telefones), ''),
+        NULLIF(RTRIM(c.TelComercial), '')
+      ) AS telefone,
+      RTRIM(cid.ds_cidade) AS cidade,
+      RTRIM(uf.cd_uf) AS uf,
+      c.Ativo AS ativo
+    FROM dbo.cliente c
+    LEFT JOIN dbo.cep cep ON cep.cepID = c.cepID
+    LEFT JOIN dbo.Bairro b ON b.bairroId = cep.bairroId
+    LEFT JOIN dbo.cidade cid ON cid.cidadeID = b.cidadeID
+    LEFT JOIN dbo.UF uf ON uf.ufID = cid.ufID
+    WHERE c.clienteId = @clienteId;
+  `);
+
+  const prof = profileRes.recordset[0];
+  if (!prof) return null;
+
+  const ordersReq = pool.request();
+  ordersReq.input('clienteId', sqlLib.Int, clienteId);
+  const loja1BillingExpr = buildBillingConditionLoja1(ordersReq, sqlLib, billingCodes);
+
+  const ordersRes = await ordersReq.query<{
+    OrigemRegistro: 'PRE_VENDA' | 'NOTA_VENDA';
+    PedidoOrigemID: number;
+    LojaID: number;
+    NumeroPedido: string | null;
+    DataPedido: Date;
+    StatusId: number;
+    CodigoStatus: string | null;
+    DescricaoStatus: string | null;
+    ValorTotal: number;
+    EhMarketplace: number;
+    MarketplaceOrigem: string | null;
+    VendedorNome: string | null;
+    PossuiNotaFiscal: number;
+    IsCancelado: number;
+    IsDevolvido: number;
+    IsFaturamento: number;
+  }>(`
+    SELECT
+      CAST('PRE_VENDA' AS VARCHAR(20)) AS OrigemRegistro,
+      p.PreVendaNotaID AS PedidoOrigemID,
+      p.lojaID AS LojaID,
+      RTRIM(p.Numero) AS NumeroPedido,
+      p.Data AS DataPedido,
+      p.StatusId AS StatusId,
+      UPPER(RTRIM(ISNULL(st.cd_status, ''))) AS CodigoStatus,
+      RTRIM(ISNULL(st.ds_status, '')) AS DescricaoStatus,
+      CAST(ISNULL(p.ValorVenda, 0) AS DECIMAL(18, 2)) AS ValorTotal,
+      CAST(CASE WHEN d.DetalheSiteID IS NOT NULL THEN 1 ELSE 0 END AS INT) AS EhMarketplace,
+      COALESCE(NULLIF(d.OrigemPedido, ''), NULLIF(d.EmpresaEcommerce, '')) AS MarketplaceOrigem,
+      COALESCE(NULLIF(RTRIM(v.ds_nome), ''), 'Não informado') AS VendedorNome,
+      CAST(CASE WHEN COALESCE(nv.NotaFiscalId, p.NotaFiscalId) IS NOT NULL AND nf.dt_cancela IS NULL THEN 1 ELSE 0 END AS INT) AS PossuiNotaFiscal,
+      CASE
+        WHEN p.dt_cancela IS NOT NULL OR nv.dt_cancela IS NOT NULL OR UPPER(RTRIM(ISNULL(st.cd_status, ''))) IN ('CN', 'CE') THEN 1
+        ELSE 0
+      END AS IsCancelado,
+      CASE
+        WHEN ISNULL(p.DEVOLUCAO, 0) = 1 OR UPPER(RTRIM(ISNULL(st.cd_status, ''))) IN ('DV', 'AD') THEN 1
+        ELSE 0
+      END AS IsDevolvido,
+      CASE
+        WHEN p.dt_cancela IS NULL
+         AND nv.dt_cancela IS NULL
+         AND ISNULL(p.DEVOLUCAO, 0) = 0
+         AND UPPER(RTRIM(ISNULL(st.cd_status, ''))) NOT IN ('CN', 'CE', 'DV', 'AD')
+         AND (${loja1BillingExpr})
+        THEN 1
+        ELSE 0
+      END AS IsFaturamento
+    FROM dbo.PreVendaNota p
+    LEFT JOIN dbo.NotaVenda nv ON nv.NotaVendaId = p.NotaVendaId
+    LEFT JOIN dbo.NotaFiscal nf ON nf.NotaFiscalId = COALESCE(nv.NotaFiscalId, p.NotaFiscalId)
+    LEFT JOIN dbo.status st ON st.Statusid = p.StatusId
+    LEFT JOIN dbo.vendedor v ON v.vendedorID = p.vendedorID
+    OUTER APPLY (
+      SELECT TOP 1 ds.DetalheSiteID, ds.OrigemPedido, ds.EmpresaEcommerce
+      FROM dbo.DetalheSite ds
+      WHERE ds.PreVendaNotaID = p.PreVendaNotaID
+      ORDER BY ds.DetalheSiteID DESC
+    ) d
+    WHERE p.lojaID = 1 AND p.clienteId = @clienteId
+
+    UNION ALL
+
+    SELECT
+      CAST('NOTA_VENDA' AS VARCHAR(20)) AS OrigemRegistro,
+      nv.NotaVendaId AS PedidoOrigemID,
+      nv.lojaID AS LojaID,
+      RTRIM(nv.Numero) AS NumeroPedido,
+      nv.Data AS DataPedido,
+      nv.Statusid AS StatusId,
+      UPPER(RTRIM(ISNULL(st.cd_status, ''))) AS CodigoStatus,
+      RTRIM(ISNULL(st.ds_status, '')) AS DescricaoStatus,
+      CAST(ISNULL(nv.vl_nota, 0) AS DECIMAL(18, 2)) AS ValorTotal,
+      CAST(0 AS INT) AS EhMarketplace,
+      CAST(NULL AS VARCHAR(100)) AS MarketplaceOrigem,
+      COALESCE(NULLIF(RTRIM(v.ds_nome), ''), 'Não informado') AS VendedorNome,
+      CAST(CASE WHEN nv.NotaFiscalId IS NOT NULL AND nf.dt_cancela IS NULL THEN 1 ELSE 0 END AS INT) AS PossuiNotaFiscal,
+      CASE
+        WHEN nv.dt_cancela IS NOT NULL OR UPPER(RTRIM(ISNULL(st.cd_status, ''))) IN ('CN', 'CE') THEN 1
+        ELSE 0
+      END AS IsCancelado,
+      CASE
+        WHEN nv.Statusid = 6 OR UPPER(RTRIM(ISNULL(st.cd_status, ''))) IN ('DV', 'AD') THEN 1
+        ELSE 0
+      END AS IsDevolvido,
+      CASE
+        WHEN nv.dt_cancela IS NULL
+         AND nv.Statusid <> 6
+         AND UPPER(RTRIM(ISNULL(st.cd_status, ''))) NOT IN ('CN', 'CE', 'DV', 'AD')
+        THEN 1
+        ELSE 0
+      END AS IsFaturamento
+    FROM dbo.NotaVenda nv
+    LEFT JOIN dbo.NotaFiscal nf ON nf.NotaFiscalId = nv.NotaFiscalId
+    LEFT JOIN dbo.status st ON st.Statusid = nv.Statusid
+    LEFT JOIN dbo.vendedor v ON v.vendedorID = nv.vendedorID
+    WHERE nv.lojaID = 2
+      AND nv.clienteId = @clienteId
+      AND NOT EXISTS (SELECT 1 FROM dbo.PreVendaNota p WHERE p.NotaVendaId = nv.NotaVendaId)
+    ORDER BY DataPedido DESC, PedidoOrigemID DESC;
+  `);
+
+  const statusMap = new Map(catalog.map((s) => [s.statusId, s]));
+  const pedidos: import('../../../src/types/erp.ts').CustomerPurchaseHistoryOrder[] =
+    ordersRes.recordset.map((r) => {
+      let categoria: SituacaoCategoria = 'outros';
+      if (r.IsCancelado === 1) {
+        categoria = 'cancelado';
+      } else if (r.IsDevolvido === 1) {
+        categoria = 'devolvido';
+      } else {
+        const cat = statusMap.get(r.StatusId)?.categoria || 'outros';
+        categoria = r.PossuiNotaFiscal === 1 && cat === 'confirmado' ? 'faturado' : cat;
+      }
+
+      const store = settings.stores.find((s) => s.lojaId === r.LojaID);
+      const lojaNome = store?.nomeExibicao || (r.LojaID === 1 ? 'ALTERNATIVA' : 'OPD');
+      const ehMarketplace = r.EhMarketplace === 1;
+      const canalVenda = ehMarketplace
+        ? r.MarketplaceOrigem?.trim() || 'E-commerce / Marketplace'
+        : 'Venda Direta';
+
+      return {
+        origem: r.OrigemRegistro,
+        pedidoOrigemId: Number(r.PedidoOrigemID),
+        dataCompra: new Date(r.DataPedido).toISOString(),
+        numeroPedido: (r.NumeroPedido || '').trim(),
+        valorCompra: Number(r.ValorTotal || 0),
+        situacaoComercial: SITUACAO_LABELS[categoria],
+        situacaoCategoria: categoria,
+        statusCodigo: (r.CodigoStatus || '').trim(),
+        ehCompraEfetiva: r.IsFaturamento === 1,
+        lojaId: Number(r.LojaID),
+        lojaNome,
+        origemPedidoLabel: `${lojaNome} · ${canalVenda}`,
+        vendedorNome: r.VendedorNome ? r.VendedorNome.trim() : null,
+        ehMarketplace,
+        canalVenda,
+      };
+    });
+
+  const effective = pedidos.filter((p) => p.ehCompraEfetiva);
+  const valorTotalHistorico = Number(
+    effective.reduce((acc, p) => acc + p.valorCompra, 0).toFixed(2),
+  );
+  const totalComprasEfetivas = effective.length;
+  const ticketMedioHistorico =
+    totalComprasEfetivas > 0
+      ? Number((valorTotalHistorico / totalComprasEfetivas).toFixed(2))
+      : 0;
+  const latest = effective[0] || null;
+
+  let diasSemComprar: number | null = null;
+  if (latest) {
+    const todayUtc = Date.UTC(
+      new Date().getFullYear(),
+      new Date().getMonth(),
+      new Date().getDate(),
+    );
+    const d = new Date(latest.dataCompra);
+    const orderUtc = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    diasSemComprar = Math.max(0, Math.round((todayUtc - orderUtc) / 86_400_000));
+  }
+
+  return {
+    dataSourceMode: 'sqlserver',
+    activeBillingStatusesLoja1: billingCodes,
+    cliente: {
+      clienteId: Number(prof.clienteId),
+      codigo: prof.codigo ? prof.codigo.trim() : null,
+      nome: (prof.nome || 'Cliente sem nome').trim(),
+      fantasia: prof.fantasia ? prof.fantasia.trim() : null,
+      cpfCnpj: prof.cpfCnpj ? prof.cpfCnpj.trim() : null,
+      telefone: prof.telefone ? prof.telefone.trim() : null,
+      email: prof.email ? prof.email.trim() : null,
+      cidade: prof.cidade ? prof.cidade.trim() : null,
+      uf: prof.uf ? prof.uf.trim() : null,
+      ativo: prof.ativo ?? null,
+    },
+    resumoHistorico: {
+      totalComprasEfetivas,
+      valorTotalHistorico,
+      ticketMedioHistorico,
+      dataUltimaCompra: latest ? latest.dataCompra : null,
+      valorUltimaCompra: latest ? latest.valorCompra : null,
+      diasSemComprar,
+      origensAtendidas: Array.from(new Set(effective.map((p) => p.lojaNome))),
+    },
+    pedidos,
+  };
+}
+

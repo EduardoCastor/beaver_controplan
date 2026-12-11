@@ -214,7 +214,7 @@ const DEMO_SEED_ORDERS: DemoOrderSeed[] = [
     nfNumero: null,
     nfSerie: null,
     nfChave: null,
-    observacao: 'Venda cancelada mantendo Statusid=10 conforme comportamento observado no ERP.',
+    observacao: 'Venda cancelada após emissão do cupom fiscal.',
     itens: [
       {
         itemOrigemId: 47451,
@@ -280,7 +280,7 @@ const DEMO_SEED_ORDERS: DemoOrderSeed[] = [
     nfNumero: '00010805',
     nfSerie: '1',
     nfChave: '31261142471154000101550010000108051000108052',
-    observacao: 'Pré-venda Loja 1 convertida em NotaVenda 10048.',
+    observacao: 'Pré-venda da Loja 1 convertida em venda efetivada.',
     itens: [
       {
         itemOrigemId: 25315,
@@ -380,7 +380,7 @@ const DEMO_SEED_ORDERS: DemoOrderSeed[] = [
     nfNumero: '00010790',
     nfSerie: '1',
     nfChave: '31261142471154000101550010000107901000107909',
-    observacao: 'Pedido importado via DetalheSite - envio expresso.',
+    observacao: 'Pedido importado de marketplace com envio expresso.',
     itens: [
       {
         itemOrigemId: 25290,
@@ -971,7 +971,7 @@ function toPedidoResumo(seed: DemoOrderSeed, settings: AppSettings): PedidoResum
       situacao: 'NAO_CONFIGURADO',
       destinoPedidoId: null,
       ultimaSincronizacao: null,
-      mensagemRetorno: 'Integração automática com API via n8n prevista para próxima fase.',
+      mensagemRetorno: 'Sincronização automática externa prevista para próxima etapa.',
     },
   };
 }
@@ -1109,8 +1109,8 @@ export function getDemoOrderDetail(
           : 'Pendente',
       observacaoSemantica:
         seed.origem === 'PRE_VENDA'
-          ? 'Em PreVendaPgto, boletos faturados podem registrar Pago = 0 até a liquidação.'
-          : 'Em NotaVendaPgto, Pago = 1 indica confirmação da forma de pagamento no PDV.',
+          ? 'Na pré-venda, boletos faturados podem permanecer em aberto até a compensação financeira.'
+          : 'Na venda efetivada, o indicador refere-se à confirmação da forma de pagamento no fechamento.',
     })),
     cliente: {
       clienteId: seed.clienteId,
@@ -1165,7 +1165,7 @@ export function getDemoOrderDetail(
           ? seed.notaVendaId
             ? 'Pré-venda da Loja 1 vinculada à venda efetivada sem somatória duplicada.'
             : 'Pré-venda da Loja 1 sem venda efetivada vinculada.'
-          : 'Venda direta da Loja 2 (OPD) originada diretamente em dbo.NotaVenda.',
+          : 'Venda direta da Loja 2 (OPD) registrada diretamente no faturamento da loja.',
     },
   };
 }

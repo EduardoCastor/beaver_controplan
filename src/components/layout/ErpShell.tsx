@@ -180,8 +180,8 @@ export function ErpShell({
             <span className="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
               <Database className="w-3.5 h-3.5" />
               {dataSourceMode === 'sqlserver'
-                ? 'SQL Server (Somente Leitura)'
-                : 'Modo Demonstração (Sem SQL Server)'}
+                ? 'Base da Empresa (Somente Leitura)'
+                : 'Modo Demonstração'}
             </span>
             <button
               type="button"
@@ -197,14 +197,14 @@ export function ErpShell({
         {dataSourceMode === 'demo' && (
           <div className="px-4 lg:px-6 py-2 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
             <span>
-              <strong>Modo Demonstração:</strong> {sqlServerMessage || 'Exibindo dados ilustrativos baseados no schema real. Configure DB_HOST no servidor para consultar o SQL Server da empresa.'}
+              <strong>Modo Demonstração:</strong> {sqlServerMessage || 'Exibindo dados ilustrativos para visualização neste ambiente.'}
             </span>
             <button
               type="button"
               onClick={() => handleSelect('settings')}
               className="font-medium underline underline-offset-2 hover:text-amber-950 dark:hover:text-white cursor-pointer whitespace-nowrap"
             >
-              Verificar conexão em Configurações
+              Verificar conexão em Administração
             </button>
           </div>
         )}

@@ -312,6 +312,79 @@ export function SettingsPage({
           </div>
         </div>
 
+        {/* Critério de Faturamento da Loja 1 */}
+        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Critério de Faturamento Padrão — Loja 1 (ALTERNATIVA · <span className="font-mono">dbo.PreVendaNota</span>)
+              </h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Defina quais códigos <span className="font-mono">cd_status</span> são considerados como faturamento efetivo nos painéis gerenciais. Pedidos cancelados ou devolvidos são excluídos automaticamente.
+              </p>
+            </div>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() =>
+                  setForm((f) => ({ ...f, billingStatusCodesLoja1: ['CF', 'EN'] }))
+                }
+                className="h-7 px-2.5 rounded border border-slate-300 dark:border-slate-700 text-[11px] font-medium hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                Restaurar padrão (CF e EN)
+              </button>
+            )}
+          </div>
+
+          <div className="text-[11px] text-slate-600 dark:text-slate-400">
+            Selecionados atualmente:{' '}
+            <span className="font-mono font-semibold text-blue-700 dark:text-blue-400">
+              {form.billingStatusCodesLoja1?.length
+                ? form.billingStatusCodesLoja1.join(', ')
+                : 'Nenhum'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            {(catalogs?.statusCatalogo || [])
+              .filter((st) => !['CN', 'CE', 'DV', 'AD'].includes(st.cdStatus.toUpperCase()))
+              .map((st) => {
+                const code = st.cdStatus.toUpperCase();
+                const checked = (form.billingStatusCodesLoja1 || []).includes(code);
+                return (
+                  <label
+                    key={st.statusId}
+                    className={`flex items-center gap-2 p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
+                      checked
+                        ? 'border-blue-500 bg-blue-50/70 dark:bg-blue-950/30 dark:border-blue-700'
+                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950'
+                    } ${!isAdmin ? 'opacity-65 cursor-not-allowed' : ''}`}
+                  >
+                    <input
+                      type="checkbox"
+                      disabled={!isAdmin}
+                      checked={checked}
+                      onChange={() => {
+                        setForm((f) => {
+                          const current = new Set(f.billingStatusCodesLoja1 || []);
+                          if (current.has(code)) current.delete(code);
+                          else current.add(code);
+                          return { ...f, billingStatusCodesLoja1: Array.from(current) };
+                        });
+                      }}
+                    />
+                    <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                      {code}
+                    </span>
+                    <span className="text-slate-600 dark:text-slate-400 truncate">
+                      {st.dsStatus}
+                    </span>
+                  </label>
+                );
+              })}
+          </div>
+        </div>
+
         {/* Classificação dinâmica de dbo.status */}
         <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
           <div>

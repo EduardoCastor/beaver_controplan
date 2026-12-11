@@ -1,0 +1,1718 @@
+{
+"-- 1. Metadados de colunas em Produto, produto_grade e cliente (para mapear status ativo\/inativo, categoria, custo, etc. sem inventar nomes)\r\nSELECT\r\n    t.name AS tabela,\r\n    c.column_id,\r\n    c.name AS coluna,\r\n    TYPE_NAME(c.user_type_id) AS tipo,\r\n    c.is_nullable\r\nFROM sys.tables AS t\r\nINNER JOIN sys.columns AS c ON c.object_id = t.object_id\r\nWHERE t.name IN ('Produto', 'produto_grade', 'cliente', 'vendedor', 'PreVendaNota', 'NotaVenda')\r\nORDER BY t.name, c.column_id;": [
+	{
+		"tabela" : "cliente",
+		"column_id" : 1,
+		"coluna" : "clienteId",
+		"tipo" : "int",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 2,
+		"coluna" : "cd_cliente",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 3,
+		"coluna" : "Nome",
+		"tipo" : "char",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 4,
+		"coluna" : "ME",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 5,
+		"coluna" : "ContribuinteEstadual",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 6,
+		"coluna" : "CNPJ_CPF",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 7,
+		"coluna" : "InscricaoEstadual",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 8,
+		"coluna" : "Telefones",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 9,
+		"coluna" : "Email",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 10,
+		"coluna" : "HomePage",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 11,
+		"coluna" : "pessoaFisica",
+		"tipo" : "bit",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 12,
+		"coluna" : "End_Complemento",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 13,
+		"coluna" : "cepID",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 14,
+		"coluna" : "convenioID",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 15,
+		"coluna" : "Obs",
+		"tipo" : "text",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 16,
+		"coluna" : "Ativo",
+		"tipo" : "bit",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 17,
+		"coluna" : "dt_nasc",
+		"tipo" : "datetime",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 18,
+		"coluna" : "dt_alt",
+		"tipo" : "datetime",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 19,
+		"coluna" : "limite_credito",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 20,
+		"coluna" : "CliAreaId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 21,
+		"coluna" : "CliTipoId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 22,
+		"coluna" : "fantasia",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 23,
+		"coluna" : "rg",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 24,
+		"coluna" : "rg_orgao",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 25,
+		"coluna" : "rg_data",
+		"tipo" : "datetime",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 26,
+		"coluna" : "ref_end",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 27,
+		"coluna" : "dt_cadastro",
+		"tipo" : "datetime",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 28,
+		"coluna" : "rg_tipo",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 29,
+		"coluna" : "rg_uf",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 30,
+		"coluna" : "Celular",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 31,
+		"coluna" : "TelComercial",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 32,
+		"coluna" : "Indicacao",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 34,
+		"coluna" : "limcred_cheque",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 35,
+		"coluna" : "Sexo",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 36,
+		"coluna" : "Nome_mae",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 37,
+		"coluna" : "Nome_pai",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 38,
+		"coluna" : "Insc_Municipal",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 39,
+		"coluna" : "Empresa",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 40,
+		"coluna" : "Cargo",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 41,
+		"coluna" : "Salario",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 42,
+		"coluna" : "Cepid_emp",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 43,
+		"coluna" : "Tel_emp",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 44,
+		"coluna" : "Endcomp_emp",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 45,
+		"coluna" : "Refend_emp",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 46,
+		"coluna" : "Est_civil",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 47,
+		"coluna" : "Conjuge",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 48,
+		"coluna" : "Con_trab",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 49,
+		"coluna" : "Cont_tel",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 50,
+		"coluna" : "Con_cargo",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 51,
+		"coluna" : "fotoCliente",
+		"tipo" : "image",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 52,
+		"coluna" : "contato1",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 53,
+		"coluna" : "contato2",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 54,
+		"coluna" : "Obs_Financeira",
+		"tipo" : "text",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 55,
+		"coluna" : "Dt_Spc",
+		"tipo" : "datetime",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 56,
+		"coluna" : "GrupoEconId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 57,
+		"coluna" : "EMAILFIN",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 58,
+		"coluna" : "TELFINANCEIRO",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 59,
+		"coluna" : "CONTATO3",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 60,
+		"coluna" : "IDRADIO",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 61,
+		"coluna" : "MEI",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 62,
+		"coluna" : "ClienteId_Gw",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 63,
+		"coluna" : "grupotributacaoid",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 64,
+		"coluna" : "Cliente_Fornecedor",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 65,
+		"coluna" : "InfoAdProduto",
+		"tipo" : "bit",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 66,
+		"coluna" : "Num_End",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 67,
+		"coluna" : "cd_ddd",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 68,
+		"coluna" : "codseg",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 69,
+		"coluna" : "if_retido",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 70,
+		"coluna" : "diavenc",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "cliente",
+		"column_id" : 71,
+		"coluna" : "profissaoid",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 1,
+		"coluna" : "NotaVendaId",
+		"tipo" : "int",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 2,
+		"coluna" : "Numero",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 3,
+		"coluna" : "Serie",
+		"tipo" : "char",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 4,
+		"coluna" : "Data",
+		"tipo" : "datetime",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 5,
+		"coluna" : "lojaID",
+		"tipo" : "int",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 6,
+		"coluna" : "vendedorID",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 7,
+		"coluna" : "ProdMovDocId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 8,
+		"coluna" : "clienteId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 9,
+		"coluna" : "CupomFiscalID",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 10,
+		"coluna" : "vl_produtos",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 11,
+		"coluna" : "vl_desconto",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 12,
+		"coluna" : "vl_acrescimo",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 15,
+		"coluna" : "vl_nota",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 16,
+		"coluna" : "dt_cancela",
+		"tipo" : "datetime",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 17,
+		"coluna" : "mt_cancela",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 18,
+		"coluna" : "caixaId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 19,
+		"coluna" : "MedicoId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 20,
+		"coluna" : "Statusid",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 21,
+		"coluna" : "a_vista",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 22,
+		"coluna" : "Obs",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 23,
+		"coluna" : "CepId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 24,
+		"coluna" : "End_Complemento",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 25,
+		"coluna" : "NotaFiscalId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 26,
+		"coluna" : "Divergencia",
+		"tipo" : "bit",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 27,
+		"coluna" : "vl_mo",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 28,
+		"coluna" : "vl_desconto_mo",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 29,
+		"coluna" : "IndicacaoID",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 31,
+		"coluna" : "pgto_indicacao",
+		"tipo" : "datetime",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 32,
+		"coluna" : "PrecoTabelaId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 33,
+		"coluna" : "dav_numero",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 34,
+		"coluna" : "CLIENTE_ESPECIAL",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 35,
+		"coluna" : "telefoneid",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 36,
+		"coluna" : "NotaVendaOrigemID",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 37,
+		"coluna" : "clientecompraid",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 38,
+		"coluna" : "Dav_Mesclado",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 39,
+		"coluna" : "Base_Icms_St",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 40,
+		"coluna" : "Valor_Icms_St",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 41,
+		"coluna" : "Valor_Fcp_St",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 42,
+		"coluna" : "UsuarioCancela",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 43,
+		"coluna" : "qtdimpressao",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 44,
+		"coluna" : "RefEnd",
+		"tipo" : "nvarchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 45,
+		"coluna" : "cpf_cnpj",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 46,
+		"coluna" : "clientebalcao",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 47,
+		"coluna" : "telefone",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 48,
+		"coluna" : "vicmsdeson",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 49,
+		"coluna" : "naogerasugestao",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "NotaVenda",
+		"column_id" : 50,
+		"coluna" : "vl_frete",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 1,
+		"coluna" : "PreVendaNotaID",
+		"tipo" : "int",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 2,
+		"coluna" : "Numero",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 3,
+		"coluna" : "Data",
+		"tipo" : "datetime",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 4,
+		"coluna" : "ValorProduto",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 5,
+		"coluna" : "ValorDesconto",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 6,
+		"coluna" : "clienteId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 7,
+		"coluna" : "vendedorID",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 8,
+		"coluna" : "lojaID",
+		"tipo" : "int",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 9,
+		"coluna" : "NotaVendaId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 10,
+		"coluna" : "StatusId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 11,
+		"coluna" : "Obs",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 12,
+		"coluna" : "Troco",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 13,
+		"coluna" : "MedicoId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 14,
+		"coluna" : "ValorAcrescimo",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 15,
+		"coluna" : "ValorVenda",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 16,
+		"coluna" : "CepId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 17,
+		"coluna" : "End_Complemento",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 18,
+		"coluna" : "dt_cancela",
+		"tipo" : "datetime",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 19,
+		"coluna" : "mt_cancela",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 20,
+		"coluna" : "Sicomig",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 21,
+		"coluna" : "NotaFiscalId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 22,
+		"coluna" : "CupomFiscalID",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 23,
+		"coluna" : "IndicacaoID",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 24,
+		"coluna" : "Dt_Alteracao",
+		"tipo" : "datetime",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 25,
+		"coluna" : "VendaSite",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 26,
+		"coluna" : "PrecoTabelaId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 27,
+		"coluna" : "vl_Frete",
+		"tipo" : "numeric",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 28,
+		"coluna" : "DescontoFrete",
+		"tipo" : "numeric",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 29,
+		"coluna" : "dav_numero",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 30,
+		"coluna" : "CLIENTE_ESPECIAL",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 31,
+		"coluna" : "DEVOLUCAO",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 32,
+		"coluna" : "OrcamentoPend",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 33,
+		"coluna" : "ProtocoloID",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 34,
+		"coluna" : "telefoneid",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 35,
+		"coluna" : "NotaVendaOrigemID",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 36,
+		"coluna" : "recuperada",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 37,
+		"coluna" : "ped_atendido",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 38,
+		"coluna" : "FaltaBrinde",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 39,
+		"coluna" : "faltaProd",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 40,
+		"coluna" : "clientecompraid",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 41,
+		"coluna" : "AnaliseVendedorId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 42,
+		"coluna" : "Base_Icms_St",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 43,
+		"coluna" : "Valor_Icms_St",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 44,
+		"coluna" : "Valor_Fcp_St",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 45,
+		"coluna" : "UsuarioSeparaId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 46,
+		"coluna" : "CanalVendasId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 47,
+		"coluna" : "UsuarioCancela",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 48,
+		"coluna" : "qtdimpressao",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 49,
+		"coluna" : "RefEnd",
+		"tipo" : "nvarchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 50,
+		"coluna" : "pgto_indicacao",
+		"tipo" : "datetime",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 51,
+		"coluna" : "cpf_cnpj",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 52,
+		"coluna" : "clientebalcao",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 53,
+		"coluna" : "telefone",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 54,
+		"coluna" : "vicmsdeson",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "PreVendaNota",
+		"column_id" : 55,
+		"coluna" : "naogerasugestao",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 1,
+		"coluna" : "produtoID",
+		"tipo" : "int",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 2,
+		"coluna" : "cd_ref",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 3,
+		"coluna" : "ds_completa",
+		"tipo" : "char",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 4,
+		"coluna" : "ds_resumida",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 5,
+		"coluna" : "qt_unidade_conversao",
+		"tipo" : "float",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 6,
+		"coluna" : "dt_cadastro",
+		"tipo" : "datetime",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 7,
+		"coluna" : "Dt_Alteracao",
+		"tipo" : "datetime",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 8,
+		"coluna" : "ativo",
+		"tipo" : "bit",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 9,
+		"coluna" : "peso",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 10,
+		"coluna" : "peso_bruto",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 11,
+		"coluna" : "filtro",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 12,
+		"coluna" : "min_max",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 13,
+		"coluna" : "nbm_sh",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 14,
+		"coluna" : "fotoProduto",
+		"tipo" : "image",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 15,
+		"coluna" : "familiaID",
+		"tipo" : "int",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 16,
+		"coluna" : "GrupoID",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 17,
+		"coluna" : "linhaID",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 18,
+		"coluna" : "MarcaID",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 19,
+		"coluna" : "GrupoSimID",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 20,
+		"coluna" : "UnidadeID",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 21,
+		"coluna" : "Ref",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 22,
+		"coluna" : "RegistroGoverno",
+		"tipo" : "char",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 23,
+		"coluna" : "ControleLote",
+		"tipo" : "bit",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 24,
+		"coluna" : "VendaProducao",
+		"tipo" : "int",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 25,
+		"coluna" : "Obs",
+		"tipo" : "text",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 26,
+		"coluna" : "ProdutoSite",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 27,
+		"coluna" : "ds_NotaFiscal",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 28,
+		"coluna" : "Franquia",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 29,
+		"coluna" : "REGANP",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 30,
+		"coluna" : "ALIQ_NACIONAL",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 31,
+		"coluna" : "reganpid",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 32,
+		"coluna" : "Cest",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 33,
+		"coluna" : "CestItemId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 34,
+		"coluna" : "OrigemId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 35,
+		"coluna" : "Agregacao",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 36,
+		"coluna" : "xMotivoIsencao",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 37,
+		"coluna" : "vPMC",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 38,
+		"coluna" : "cagreg",
+		"tipo" : "varchar",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 39,
+		"coluna" : "ProdutoAtacado",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 40,
+		"coluna" : "ProdutoServico",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 41,
+		"coluna" : "bloqueianegativo",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 42,
+		"coluna" : "sazonalidadeid",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 43,
+		"coluna" : "kitmktplace",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "Produto",
+		"column_id" : 44,
+		"coluna" : "agro",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "produto_grade",
+		"column_id" : 1,
+		"coluna" : "produto_gradeID",
+		"tipo" : "int",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "produto_grade",
+		"column_id" : 2,
+		"coluna" : "cd_grade",
+		"tipo" : "char",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "produto_grade",
+		"column_id" : 3,
+		"coluna" : "produtoID",
+		"tipo" : "int",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "produto_grade",
+		"column_id" : 4,
+		"coluna" : "Ativo",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "produto_grade",
+		"column_id" : 5,
+		"coluna" : "peso_bruto",
+		"tipo" : "float",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "produto_grade",
+		"column_id" : 6,
+		"coluna" : "peso_liquido",
+		"tipo" : "float",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "produto_grade",
+		"column_id" : 7,
+		"coluna" : "CoeficientePrecoBase",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "produto_grade",
+		"column_id" : 8,
+		"coluna" : "dt_alt",
+		"tipo" : "datetime",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "produto_grade",
+		"column_id" : 9,
+		"coluna" : "Fator",
+		"tipo" : "decimal",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "produto_grade",
+		"column_id" : 10,
+		"coluna" : "Producao",
+		"tipo" : "decimal",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "produto_grade",
+		"column_id" : 11,
+		"coluna" : "qtd_min_mov",
+		"tipo" : "decimal",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "produto_grade",
+		"column_id" : 12,
+		"coluna" : "Agregado",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "produto_grade",
+		"column_id" : 13,
+		"coluna" : "produto_GradeIdGw",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "produto_grade",
+		"column_id" : 14,
+		"coluna" : "tintometrico",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "produto_grade",
+		"column_id" : 15,
+		"coluna" : "QtdMinMovAtacado",
+		"tipo" : "decimal",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "vendedor",
+		"column_id" : 1,
+		"coluna" : "vendedorID",
+		"tipo" : "int",
+		"is_nullable" : 0
+	},
+	{
+		"tabela" : "vendedor",
+		"column_id" : 2,
+		"coluna" : "cd_vendedor",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "vendedor",
+		"column_id" : 3,
+		"coluna" : "ds_nome",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "vendedor",
+		"column_id" : 4,
+		"coluna" : "fotoVendedor",
+		"tipo" : "image",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "vendedor",
+		"column_id" : 5,
+		"coluna" : "lojaid",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "vendedor",
+		"column_id" : 6,
+		"coluna" : "FuncaoId",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "vendedor",
+		"column_id" : 7,
+		"coluna" : "NomeLogin",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "vendedor",
+		"column_id" : 8,
+		"coluna" : "Cd_Cartao",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "vendedor",
+		"column_id" : 9,
+		"coluna" : "Senha",
+		"tipo" : "char",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "vendedor",
+		"column_id" : 10,
+		"coluna" : "Obs",
+		"tipo" : "text",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "vendedor",
+		"column_id" : 11,
+		"coluna" : "Dt_Alt",
+		"tipo" : "datetime",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "vendedor",
+		"column_id" : 12,
+		"coluna" : "compradorid",
+		"tipo" : "int",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "vendedor",
+		"column_id" : 13,
+		"coluna" : "autentica",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	},
+	{
+		"tabela" : "vendedor",
+		"column_id" : 14,
+		"coluna" : "inativa",
+		"tipo" : "bit",
+		"is_nullable" : 1
+	}
+]}

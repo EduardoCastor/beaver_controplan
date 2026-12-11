@@ -1,215 +1,168 @@
 import { useEffect, useState } from 'react';
-import { RefreshCw, Info } from 'lucide-react';
-import { apiClient } from '../services/apiClient';
-import type { CatalogosMeta, DashboardMetrics, OrderFilters } from '../types/erp';
+import { Info, Minus, TrendingDown, TrendingUp } from 'lucide-react';
 import {
-  formatCurrencyBRL,
-  formatNumberBR,
-  getDateInputValue,
-  getMonthStartInputValue,
-} from '../utils/formatters';
-import {
-  DailyOrdersChart,
+  AvgTicketEvolutionChart,
   MarketplaceShareChart,
-  MonthlyOrdersChart,
-  RevenueEvolutionChart,
+  MonthlyRevenueByStoreChart,
+  OrderCountEvolutionChart,
+  PeriodComparisonEvolutionChart,
   SellerSalesChart,
   StatusDistributionChart,
   StoreComparisonChart,
 } from '../components/charts/ErpCharts';
+import { GlobalAnalyticsFilters } from '../components/filters/GlobalAnalyticsFilters';
+import { apiClient } from '../services/apiClient';
+import type {
+  AnalyticsFilters,
+  CatalogosMeta,
+  OrderFilters,
+  SalesDashboardResponse,
+} from '../types/erp';
+import { formatCurrencyBRL, formatNumberBR } from '../utils/formatters';
 
 interface DashboardPageProps {
+  filters: AnalyticsFilters;
   catalogs: CatalogosMeta | null;
+  defaultBillingStatuses: string[];
+  isAdmin: boolean;
+  onFiltersChange: (next: AnalyticsFilters) => void;
+  onResetFilters: () => void;
+  onSaveDefaultBillingStatuses: (codes: string[]) => Promise<void>;
   onOpenOrdersWithFilter: (filters: Partial<OrderFilters>) => void;
 }
 
-export function DashboardPage({ catalogs, onOpenOrdersWithFilter }: DashboardPageProps) {
-  const [filters, setFilters] = useState<OrderFilters>({
-    dataInicio: getDateInputValue(-30),
-    dataFim: getDateInputValue(0),
-    lojaId: 'todas',
-    situacao: 'todas',
-  });
-  const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
+const GRANULARITY_LABELS: Record<string, string> = {
+  day: 'Diária',
+  week: 'Semanal',
+  month: 'Mensal',
+  year: 'Anual',
+};
+
+export function DashboardPage({
+  filters,
+  catalogs,
+  defaultBillingStatuses,
+  isAdmin,
+  onFiltersChange,
+  onResetFilters,
+  onSaveDefaultBillingStatuses,
+  onOpenOrdersWithFilter,
+}: DashboardPageProps) {
+  const [data, setData] = useState<SalesDashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  async function loadMetrics(activeFilters: OrderFilters) {
+  async function loadSales(activeFilters: AnalyticsFilters) {
     setLoading(true);
     setError(null);
     try {
-      const data = await apiClient.getDashboardMetrics(activeFilters);
-      setMetrics(data);
+      const res = await apiClient.getSalesDashboardAnalytics(activeFilters);
+      setData(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível carregar os indicadores.');
+      setError(
+        err instanceof Error ? err.message : 'Não foi possível carregar o Dashboard de Vendas.',
+      );
     } finally {
       setLoading(false);
     }
   }
 
   useEffect(() => {
-    void loadMetrics(filters);
-  }, []);
+    void loadSales(filters);
+  }, [filters, defaultBillingStatuses]);
 
-  function applyQuickPeriod(preset: 'hoje' | '7d' | '30d' | 'mes' | 'todos') {
-    const next = { ...filters };
-    if (preset === 'hoje') {
-      next.dataInicio = getDateInputValue(0);
-      next.dataFim = getDateInputValue(0);
-    } else if (preset === '7d') {
-      next.dataInicio = getDateInputValue(-7);
-      next.dataFim = getDateInputValue(0);
-    } else if (preset === '30d') {
-      next.dataInicio = getDateInputValue(-30);
-      next.dataFim = getDateInputValue(0);
-    } else if (preset === 'mes') {
-      next.dataInicio = getMonthStartInputValue();
-      next.dataFim = getDateInputValue(0);
-    } else {
-      next.dataInicio = undefined;
-      next.dataFim = undefined;
-    }
-    setFilters(next);
-    void loadMetrics(next);
-  }
+  const resumo = data?.resumo;
+  const pct = resumo?.variacaoFaturamentoPct ?? null;
+  const DeltaIcon = pct !== null && pct > 0 ? TrendingUp : pct !== null && pct < 0 ? TrendingDown : Minus;
+  const deltaColor =
+    pct !== null && pct > 0
+      ? 'text-emerald-700 dark:text-emerald-400'
+      : pct !== null && pct < 0
+        ? 'text-red-600 dark:text-red-400'
+        : 'text-slate-500 dark:text-slate-400';
 
-  const kpis = metrics?.kpis;
-
-  const kpiCards = [
-    { label: 'Total de Pedidos', value: kpis ? formatNumberBR(kpis.totalPedidos, 0) : '—', filter: {} },
-    { label: 'Loja 1 · ALTERNATIVA', value: kpis ? formatNumberBR(kpis.pedidosLoja1, 0) : '—', filter: { lojaId: 1 as const } },
-    { label: 'Loja 2 · OPD', value: kpis ? formatNumberBR(kpis.pedidosLoja2, 0) : '—', filter: { lojaId: 2 as const } },
-    { label: 'Valor Total Válido', value: kpis ? formatCurrencyBRL(kpis.valorTotal) : '—', filter: {} },
-    { label: 'Ticket Médio', value: kpis ? formatCurrencyBRL(kpis.ticketMedio) : '—', filter: {} },
-    { label: 'Pedidos Pendentes', value: kpis ? formatNumberBR(kpis.pendentes, 0) : '—', filter: { situacao: 'aguardando_confirmacao' as const } },
-    { label: 'Pedidos Confirmados', value: kpis ? formatNumberBR(kpis.confirmados, 0) : '—', filter: { situacao: 'confirmado' as const } },
-    { label: 'Pedidos Cancelados', value: kpis ? formatNumberBR(kpis.cancelados, 0) : '—', filter: { situacao: 'cancelado' as const } },
-    { label: 'Pedidos Marketplace', value: kpis ? formatNumberBR(kpis.marketplace, 0) : '—', filter: { marketplace: 'sim' as const } },
-    { label: 'Pedidos Faturados', value: kpis ? formatNumberBR(kpis.faturados, 0) : '—', filter: { comNotaFiscal: 'sim' as const } },
+  const summaryCards = [
+    {
+      label: 'Faturamento Efetivo',
+      value: resumo ? formatCurrencyBRL(resumo.faturamentoAtual) : '—',
+      extra:
+        pct !== null && resumo?.faturamentoAnterior !== null ? (
+          <span className={`inline-flex items-center gap-1 text-[11px] font-medium tabular-nums ${deltaColor}`}>
+            <DeltaIcon className="w-3 h-3" />
+            {pct > 0 ? `+${formatNumberBR(pct, 1)}%` : `${formatNumberBR(pct, 1)}%`} vs. anterior
+          </span>
+        ) : (
+          <span className="text-[11px] text-slate-400">Critério L1: {(data?.activeBillingStatusesLoja1 || defaultBillingStatuses).join(', ')}</span>
+        ),
+      preset: {},
+    },
+    {
+      label: 'Pedidos Faturados',
+      value: resumo ? formatNumberBR(resumo.pedidosFaturados, 0) : '—',
+      extra: (
+        <span className="text-[11px] text-slate-500 dark:text-slate-400">
+          Clique para listar pedidos
+        </span>
+      ),
+      preset: {},
+    },
+    {
+      label: 'Pedidos Em Aberto',
+      value: resumo ? formatNumberBR(resumo.pedidosEmAberto, 0) : '—',
+      extra: (
+        <span className="text-[11px] text-amber-700 dark:text-amber-400">
+          Válidos fora do critério L1
+        </span>
+      ),
+      preset: { situacao: 'confirmado' as const },
+    },
+    {
+      label: 'Pedidos Cancelados',
+      value: resumo ? formatNumberBR(resumo.pedidosCancelados, 0) : '—',
+      extra: (
+        <span className="text-[11px] text-red-600 dark:text-red-400">
+          Excluídos do faturamento
+        </span>
+      ),
+      preset: { situacao: 'cancelado' as const },
+    },
+    {
+      label: 'Unidades Vendidas',
+      value: resumo ? formatNumberBR(resumo.unidadesVendidas, 0) : '—',
+      extra: (
+        <span className="text-[11px] text-slate-500 dark:text-slate-400">
+          Soma real de Qtd nos itens
+        </span>
+      ),
+      preset: {},
+    },
+    {
+      label: 'Ticket Médio',
+      value: resumo ? formatCurrencyBRL(resumo.ticketMedio) : '—',
+      extra: (
+        <span className="text-[11px] text-slate-500 dark:text-slate-400">
+          Faturamento / ped. faturados
+        </span>
+      ),
+      preset: {},
+    },
   ];
+
+  const granLabel = GRANULARITY_LABELS[data?.granularity || filters.granularity || 'day'] || 'Diária';
 
   return (
     <div className="space-y-6">
-      {/* Barra de filtros do Dashboard */}
-      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-        <div className="flex flex-wrap items-end gap-3">
-          <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-              Data Inicial
-            </label>
-            <input
-              type="date"
-              value={filters.dataInicio || ''}
-              onChange={(e) => setFilters((f) => ({ ...f, dataInicio: e.target.value || undefined }))}
-              className="h-9 px-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs tabular-nums"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-              Data Final
-            </label>
-            <input
-              type="date"
-              value={filters.dataFim || ''}
-              onChange={(e) => setFilters((f) => ({ ...f, dataFim: e.target.value || undefined }))}
-              className="h-9 px-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs tabular-nums"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-              Loja
-            </label>
-            <select
-              value={String(filters.lojaId || 'todas')}
-              onChange={(e) =>
-                setFilters((f) => ({
-                  ...f,
-                  lojaId: e.target.value === 'todas' ? 'todas' : Number(e.target.value),
-                }))
-              }
-              className="h-9 px-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs"
-            >
-              <option value="todas">Todas as lojas</option>
-              {(catalogs?.lojas || []).map((l) => (
-                <option key={l.lojaId} value={l.lojaId}>
-                  Loja {l.lojaId} · {l.nomeExibicao}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-              Situação
-            </label>
-            <select
-              value={filters.situacao || 'todas'}
-              onChange={(e) =>
-                setFilters((f) => ({
-                  ...f,
-                  situacao: e.target.value as OrderFilters['situacao'],
-                }))
-              }
-              className="h-9 px-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs"
-            >
-              <option value="todas">Todas as situações</option>
-              <option value="aguardando_confirmacao">Aguardando confirmação</option>
-              <option value="aguardando_pagamento">Aguardando pagamento</option>
-              <option value="confirmado">Confirmado</option>
-              <option value="faturado">Faturado</option>
-              <option value="cancelado">Cancelado</option>
-              <option value="devolvido">Devolvido</option>
-              <option value="outros">Outros</option>
-            </select>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 ml-auto">
-            <button
-              type="button"
-              onClick={() => applyQuickPeriod('hoje')}
-              className="h-9 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
-            >
-              Hoje
-            </button>
-            <button
-              type="button"
-              onClick={() => applyQuickPeriod('7d')}
-              className="h-9 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
-            >
-              7 dias
-            </button>
-            <button
-              type="button"
-              onClick={() => applyQuickPeriod('30d')}
-              className="h-9 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
-            >
-              30 dias
-            </button>
-            <button
-              type="button"
-              onClick={() => applyQuickPeriod('mes')}
-              className="h-9 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
-            >
-              Mês atual
-            </button>
-            <button
-              type="button"
-              onClick={() => applyQuickPeriod('todos')}
-              className="h-9 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
-            >
-              Todo histórico
-            </button>
-            <button
-              type="button"
-              onClick={() => void loadMetrics(filters)}
-              disabled={loading}
-              className="h-9 px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap disabled:opacity-50"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-              Atualizar
-            </button>
-          </div>
-        </div>
-      </section>
+      <GlobalAnalyticsFilters
+        filters={filters}
+        catalogs={catalogs}
+        defaultBillingStatuses={defaultBillingStatuses}
+        loading={loading}
+        showGranularity={true}
+        isAdmin={isAdmin}
+        onChangeAndApply={onFiltersChange}
+        onSaveDefaultBillingStatuses={onSaveDefaultBillingStatuses}
+        onResetFilters={onResetFilters}
+      />
 
       {error && (
         <div className="p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-700 dark:text-red-300">
@@ -217,9 +170,9 @@ export function DashboardPage({ catalogs, onOpenOrdersWithFilter }: DashboardPag
         </div>
       )}
 
-      {/* Grade dos 10 Indicadores Comerciais */}
-      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        {kpiCards.map((card) => (
+      {/* Barra resumo de KPIs */}
+      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        {summaryCards.map((card) => (
           <button
             key={card.label}
             type="button"
@@ -228,7 +181,8 @@ export function DashboardPage({ catalogs, onOpenOrdersWithFilter }: DashboardPag
                 dataInicio: filters.dataInicio,
                 dataFim: filters.dataFim,
                 lojaId: filters.lojaId,
-                ...card.filter,
+                vendedorId: filters.vendedorId,
+                ...card.preset,
               })
             }
             className="text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 rounded-xl p-4 transition-colors cursor-pointer"
@@ -237,70 +191,102 @@ export function DashboardPage({ catalogs, onOpenOrdersWithFilter }: DashboardPag
             <div className="mt-1.5 text-xl font-bold text-slate-900 dark:text-slate-100 tabular-nums truncate">
               {loading ? '...' : card.value}
             </div>
+            <div className="mt-1 truncate">{card.extra}</div>
           </button>
         ))}
       </section>
 
-      {/* 7 Gráficos */}
+      {/* Grade de Gráficos do Dashboard de Vendas */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
-            Pedidos por Dia
-          </h2>
-          <DailyOrdersChart data={metrics?.pedidosPorDia || []} />
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              Evolução do Faturamento (Visão {granLabel}) — Atual vs. Período Anterior
+            </h2>
+            {data?.period.comparacaoDisponivel && (
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                Atual: {data.period.dataInicio} a {data.period.dataFim} · Anterior: {data.period.prevDataInicio} a {data.period.prevDataFim}
+              </span>
+            )}
+          </div>
+          <PeriodComparisonEvolutionChart
+            data={data?.serieTemporal || []}
+            comparacaoDisponivel={Boolean(data?.period.comparacaoDisponivel)}
+          />
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
-            Pedidos por Mês (Alternativa x OPD)
+            Evolução de Pedidos ({granLabel}): Faturados × Em Aberto
           </h2>
-          <MonthlyOrdersChart data={metrics?.pedidosPorMes || []} />
+          <OrderCountEvolutionChart data={data?.serieTemporal || []} />
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
+            Evolução do Ticket Médio ({granLabel})
+          </h2>
+          <AvgTicketEvolutionChart data={data?.serieTemporal || []} />
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
+            Faturamento Mensal por Loja (Alternativa × OPD)
+          </h2>
+          <MonthlyRevenueByStoreChart data={data?.evolucaoMensalLojas || []} />
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
+            Comparativo entre Lojas (Participação)
+          </h2>
+          <StoreComparisonChart
+            data={(data?.comparativoLojas || []).map((l) => ({
+              lojaId: l.lojaId,
+              lojaNome: l.lojaNome,
+              quantidade: l.pedidosFaturados,
+              valorTotal: l.faturamento,
+            }))}
+          />
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
+            Distribuição Operacional por Situação
+          </h2>
+          <StatusDistributionChart data={data?.distribuicaoSituacao || []} />
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
+            Ranking de Vendedores (Faturado)
+          </h2>
+          <SellerSalesChart
+            data={(data?.vendasPorVendedor || []).map((v) => ({
+              vendedorId: v.vendedorId,
+              vendedorNome: v.vendedorNome,
+              quantidade: v.pedidosFaturados,
+              valorTotal: v.faturamento,
+            }))}
+          />
         </div>
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 lg:col-span-2">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
-            Evolução dos Valores Vendidos (R$)
+            Participação de Marketplace (DetalheSite) vs. Venda Direta
           </h2>
-          <RevenueEvolutionChart data={metrics?.evolucaoValores || []} />
-        </div>
-
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
-            Comparativo entre Lojas
-          </h2>
-          <StoreComparisonChart data={metrics?.comparativoLojas || []} />
-        </div>
-
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
-            Distribuição por Situação
-          </h2>
-          <StatusDistributionChart data={metrics?.distribuicaoSituacao || []} />
-        </div>
-
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
-            Vendas por Vendedor (Top 8)
-          </h2>
-          <SellerSalesChart data={metrics?.vendasPorVendedor || []} />
-        </div>
-
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
-            Participação de Marketplace (DetalheSite)
-          </h2>
-          <MarketplaceShareChart data={metrics?.participacaoMarketplace || []} />
+          <MarketplaceShareChart data={data?.participacaoMarketplace || []} />
         </div>
       </section>
 
-      {/* Metodologia explícita anti-duplicidade */}
+      {/* Metodologia */}
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100 mb-2.5">
           <Info className="w-4 h-4 text-blue-600" />
-          <span>Metodologia de Consolidação e Prevenção de Duplicidade</span>
+          <span>Metodologia de Consolidação e Critérios Analíticos</span>
         </div>
         <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400 list-disc pl-5">
-          {(metrics?.metodologia || []).map((line) => (
+          {(data?.metodologia || []).map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>

@@ -5,6 +5,7 @@ import { envConfig } from './server/config/env.ts';
 import { testSqlConnection } from './server/db/sqlServerClient.ts';
 import { errorHandler } from './server/middleware/errorHandler.ts';
 import { adminRouter } from './server/routes/adminRoutes.ts';
+import { analyticsRouter } from './server/routes/analyticsRoutes.ts';
 import { authRouter } from './server/routes/authRoutes.ts';
 import { dashboardRouter } from './server/routes/dashboardRoutes.ts';
 import { exportRouter } from './server/routes/exportRoutes.ts';
@@ -45,6 +46,7 @@ async function startServer() {
   app.use('/api/auth', authRouter);
   app.use('/api', orderRouter);
   app.use('/api/dashboard', dashboardRouter);
+  app.use('/api/analytics', analyticsRouter);
   app.use('/api/export', exportRouter);
   app.use('/api/admin', adminRouter);
 

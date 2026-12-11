@@ -338,3 +338,360 @@ export function RevenueEvolutionChart({ data }: { data: DashboardMetrics['evoluc
     </div>
   );
 }
+
+// 8. Evolução do Faturamento: Período Atual vs. Período Anterior (SVG interativo)
+export function PeriodComparisonEvolutionChart({
+  data,
+  comparacaoDisponivel,
+}: {
+  data: import('../../types/erp').AnalyticsSeriesPoint[];
+  comparacaoDisponivel: boolean;
+}) {
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  if (!data.length) return <EmptyChart />;
+
+  const sliced = data.slice(-60);
+  const w = 680;
+  const h = 200;
+  const padX = 28;
+  const padY = 20;
+  const maxVal = Math.max(
+    1,
+    ...sliced.flatMap((d) => [d.faturamento, d.faturamentoAnterior ?? 0]),
+  );
+
+  const getCoords = (idx: number, val: number) => {
+    const x =
+      sliced.length === 1
+        ? w / 2
+        : padX + (idx / (sliced.length - 1)) * (w - padX * 2);
+    const y = h - padY - (val / maxVal) * (h - padY * 2);
+    return { x, y };
+  };
+
+  const toPoints = (getter: (item: (typeof sliced)[number]) => number) => {
+    if (sliced.length === 1) {
+      const { y } = getCoords(0, getter(sliced[0]));
+      return `${padX},${y} ${w - padX},${y}`;
+    }
+    return sliced
+      .map((item, i) => {
+        const { x, y } = getCoords(i, getter(item));
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      })
+      .join(' ');
+  };
+
+  const hovered = hoverIdx !== null ? sliced[hoverIdx] : null;
+
+  return (
+    <div className="space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-3 h-0.5 bg-blue-600 inline-block" />
+            Período Atual
+          </span>
+          {comparacaoDisponivel && (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-3 h-0.5 border-t-2 border-dashed border-slate-400 inline-block" />
+              Período Anterior Equivalente
+            </span>
+          )}
+        </div>
+        {hovered && (
+          <div className="text-[11px] font-medium text-slate-800 dark:text-slate-200 tabular-nums">
+            {hovered.label}: {formatCurrencyBRL(hovered.faturamento)}
+            {comparacaoDisponivel && hovered.faturamentoAnterior !== null
+              ? ` · Anterior: ${formatCurrencyBRL(hovered.faturamentoAnterior)}`
+              : ''}
+          </div>
+        )}
+      </div>
+
+      <div className="w-full overflow-x-auto">
+        <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-52 min-w-[440px]">
+          <line
+            x1={padX}
+            y1={h - padY}
+            x2={w - padX}
+            y2={h - padY}
+            stroke="currentColor"
+            className="text-slate-200 dark:text-slate-800"
+          />
+          <line
+            x1={padX}
+            y1={padY}
+            x2={w - padX}
+            y2={padY}
+            stroke="currentColor"
+            strokeDasharray="3 3"
+            className="text-slate-200 dark:text-slate-800"
+          />
+          {comparacaoDisponivel && (
+            <polyline
+              fill="none"
+              stroke="#94A3B8"
+              strokeWidth="2"
+              strokeDasharray="5 4"
+              points={toPoints((d) => d.faturamentoAnterior ?? 0)}
+            />
+          )}
+          <polyline
+            fill="none"
+            stroke="#2563EB"
+            strokeWidth="2.5"
+            points={toPoints((d) => d.faturamento)}
+          />
+          {sliced.map((item, i) => {
+            const { x, y } = getCoords(i, item.faturamento);
+            const active = hoverIdx === i;
+            return (
+              <g
+                key={item.chave}
+                onMouseEnter={() => setHoverIdx(i)}
+                onMouseLeave={() => setHoverIdx(null)}
+                className="cursor-pointer"
+              >
+                <rect
+                  x={x - (w - padX * 2) / Math.max(2, sliced.length * 2)}
+                  y={0}
+                  width={Math.max(8, (w - padX * 2) / Math.max(1, sliced.length))}
+                  height={h}
+                  fill="transparent"
+                />
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={active ? 4.5 : sliced.length <= 31 ? 2.5 : 0}
+                  fill="#2563EB"
+                />
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 tabular-nums px-1">
+        <span>Início: {sliced[0]?.label}</span>
+        <span>Pico no recorte: {formatCurrencyBRL(maxVal)}</span>
+        <span>Fim: {sliced[sliced.length - 1]?.label}</span>
+      </div>
+    </div>
+  );
+}
+
+// 9. Faturamento Mensal por Loja (Alternativa x OPD)
+export function MonthlyRevenueByStoreChart({
+  data,
+}: {
+  data: import('../../types/erp').AnalyticsSeriesPoint[];
+}) {
+  const [hoverKey, setHoverKey] = useState<string | null>(null);
+  if (!data.length) return <EmptyChart />;
+  const sliced = data.slice(-12);
+  const maxVal = Math.max(1, ...sliced.flatMap((m) => [m.valorLoja1, m.valorLoja2]));
+  const hovered = sliced.find((m) => m.chave === hoverKey);
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
+        <div className="flex items-center gap-4">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-blue-600 inline-block" />
+            Loja 1 (ALTERNATIVA)
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block" />
+            Loja 2 (OPD)
+          </span>
+        </div>
+        {hovered && (
+          <span className="text-[11px] font-medium text-slate-800 dark:text-slate-200 tabular-nums">
+            {hovered.label}: L1 {formatCurrencyBRL(hovered.valorLoja1)} · L2 {formatCurrencyBRL(hovered.valorLoja2)}
+          </span>
+        )}
+      </div>
+
+      <div className="h-44 flex items-end gap-3 pt-4 pb-2">
+        {sliced.map((m) => {
+          const h1 = m.valorLoja1 > 0 ? Math.max(6, Math.round((m.valorLoja1 / maxVal) * 100)) : 2;
+          const h2 = m.valorLoja2 > 0 ? Math.max(6, Math.round((m.valorLoja2 / maxVal) * 100)) : 2;
+          return (
+            <div
+              key={m.chave}
+              onMouseEnter={() => setHoverKey(m.chave)}
+              onMouseLeave={() => setHoverKey(null)}
+              className="flex-1 min-w-[32px] h-full flex flex-col justify-end items-center cursor-default"
+            >
+              <div className="w-full h-full flex items-end justify-center gap-1">
+                <div
+                  title={`ALTERNATIVA (${m.label}): ${formatCurrencyBRL(m.valorLoja1)}`}
+                  style={{ height: `${h1}%` }}
+                  className="w-3 sm:w-4 rounded-t bg-blue-600"
+                />
+                <div
+                  title={`OPD (${m.label}): ${formatCurrencyBRL(m.valorLoja2)}`}
+                  style={{ height: `${h2}%` }}
+                  className="w-3 sm:w-4 rounded-t bg-emerald-600"
+                />
+              </div>
+              <span className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                {m.label}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// 10. Quantidade de Pedidos por Período (Faturados vs. Em Aberto)
+export function OrderCountEvolutionChart({
+  data,
+}: {
+  data: import('../../types/erp').AnalyticsSeriesPoint[];
+}) {
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  if (!data.length) return <EmptyChart />;
+  const sliced = data.slice(-24);
+  const maxQty = Math.max(1, ...sliced.map((d) => d.pedidosFaturados + d.pedidosEmAberto));
+
+  return (
+    <div className="space-y-2.5">
+      <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-sm bg-blue-600 inline-block" />
+          Faturados (no critério)
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block" />
+          Em aberto / Trânsito
+        </span>
+      </div>
+
+      <div className="h-48 flex items-end gap-1.5 pt-6 pb-2 px-1 relative">
+        {sliced.map((item, idx) => {
+          const total = item.pedidosFaturados + item.pedidosEmAberto;
+          const totalPct = total > 0 ? Math.max(6, Math.round((total / maxQty) * 100)) : 2;
+          const fatShare = total > 0 ? Math.round((item.pedidosFaturados / total) * 100) : 0;
+          const active = hoverIdx === idx;
+          return (
+            <div
+              key={item.chave}
+              onMouseEnter={() => setHoverIdx(idx)}
+              onMouseLeave={() => setHoverIdx(null)}
+              className="flex-1 min-w-[14px] h-full flex flex-col justify-end items-center relative cursor-default"
+            >
+              {active && (
+                <div className="absolute -top-2 z-10 px-2 py-1 rounded bg-slate-900 dark:bg-slate-700 text-white text-[11px] whitespace-nowrap shadow-sm pointer-events-none tabular-nums">
+                  {item.label}: {item.pedidosFaturados} fat. · {item.pedidosEmAberto} aberto
+                </div>
+              )}
+              <div
+                style={{ height: `${totalPct}%` }}
+                className="w-full max-w-[26px] rounded-t overflow-hidden flex flex-col justify-end bg-amber-500"
+              >
+                <div
+                  style={{ height: `${fatShare}%` }}
+                  className="w-full bg-blue-600 transition-all"
+                />
+              </div>
+              <span className="mt-1.5 text-[10px] text-slate-500 dark:text-slate-400 tabular-nums truncate max-w-full">
+                {item.label}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// 11. Evolução do Ticket Médio
+export function AvgTicketEvolutionChart({
+  data,
+}: {
+  data: import('../../types/erp').AnalyticsSeriesPoint[];
+}) {
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const valid = data.filter((d) => d.pedidosFaturados > 0).slice(-30);
+  if (!valid.length) return <EmptyChart message="Sem pedidos faturados para calcular o ticket médio." />;
+
+  const w = 640;
+  const h = 180;
+  const padX = 24;
+  const padY = 18;
+  const maxVal = Math.max(1, ...valid.map((d) => d.ticketMedio));
+  const minVal = Math.min(...valid.map((d) => d.ticketMedio));
+  const avgVal = valid.reduce((acc, d) => acc + d.ticketMedio, 0) / valid.length;
+
+  const getCoords = (idx: number, val: number) => {
+    const x =
+      valid.length === 1 ? w / 2 : padX + (idx / (valid.length - 1)) * (w - padX * 2);
+    const y = h - padY - (val / maxVal) * (h - padY * 2);
+    return { x, y };
+  };
+
+  const points =
+    valid.length === 1
+      ? `${padX},${getCoords(0, valid[0].ticketMedio).y} ${w - padX},${getCoords(0, valid[0].ticketMedio).y}`
+      : valid
+          .map((item, i) => {
+            const { x, y } = getCoords(i, item.ticketMedio);
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+          })
+          .join(' ');
+
+  const hovered = hoverIdx !== null ? valid[hoverIdx] : null;
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+        <span>Ticket Médio por Pedido Faturado</span>
+        {hovered && (
+          <span className="font-medium text-slate-800 dark:text-slate-200 tabular-nums">
+            {hovered.label}: {formatCurrencyBRL(hovered.ticketMedio)} ({hovered.pedidosFaturados} ped.)
+          </span>
+        )}
+      </div>
+
+      <div className="w-full overflow-x-auto">
+        <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-44 min-w-[400px]">
+          <line
+            x1={padX}
+            y1={h - padY}
+            x2={w - padX}
+            y2={h - padY}
+            stroke="currentColor"
+            className="text-slate-200 dark:text-slate-800"
+          />
+          <polyline fill="none" stroke="#16A34A" strokeWidth="2.5" points={points} />
+          {valid.map((item, i) => {
+            const { x, y } = getCoords(i, item.ticketMedio);
+            return (
+              <circle
+                key={item.chave}
+                cx={x}
+                cy={y}
+                r={hoverIdx === i ? 4.5 : 2.5}
+                fill="#16A34A"
+                onMouseEnter={() => setHoverIdx(i)}
+                onMouseLeave={() => setHoverIdx(null)}
+                className="cursor-pointer"
+              />
+            );
+          })}
+        </svg>
+      </div>
+
+      <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 tabular-nums px-1">
+        <span>Mínimo: {formatCurrencyBRL(minVal)}</span>
+        <span>Média no recorte: {formatCurrencyBRL(avgVal)}</span>
+        <span>Máximo: {formatCurrencyBRL(maxVal)}</span>
+      </div>
+    </div>
+  );
+}
+

@@ -3,9 +3,30 @@ import { LoginScreen } from './components/auth/LoginScreen';
 import { type ActivePage, ErpShell } from './components/layout/ErpShell';
 import { DashboardPage } from './pages/DashboardPage';
 import { OrdersPage } from './pages/OrdersPage';
+import { OverviewPage } from './pages/OverviewPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { apiClient, setAuthToken } from './services/apiClient';
-import type { AppSettings, AuthUser, CatalogosMeta, OrderFilters } from './types/erp';
+import type {
+  AnalyticsFilters,
+  AppSettings,
+  AuthUser,
+  CatalogosMeta,
+  OrderFilters,
+} from './types/erp';
+import { getDateInputValue } from './utils/formatters';
+
+function createInitialAnalyticsFilters(): AnalyticsFilters {
+  return {
+    dataInicio: getDateInputValue(-29),
+    dataFim: getDateInputValue(0),
+    lojaId: 'todas',
+    situacao: 'todas',
+    statusId: 'todos',
+    vendedorId: 'todos',
+    granularity: 'day',
+    inactiveDays: 30,
+  };
+}
 
 export default function App() {
   const [booting, setBooting] = useState(true);
@@ -13,11 +34,14 @@ export default function App() {
   const [appName, setAppName] = useState('Central de Pedidos — Alternativa & OPD');
   const [user, setUser] = useState<AuthUser | null>(null);
 
-  const [activePage, setActivePage] = useState<ActivePage>('dashboard');
+  const [activePage, setActivePage] = useState<ActivePage>('overview');
   const [catalogs, setCatalogs] = useState<CatalogosMeta | null>(null);
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [darkMode, setDarkMode] = useState(false);
   const [presetOrdersFilter, setPresetOrdersFilter] = useState<Partial<OrderFilters> | null>(null);
+  const [analyticsFilters, setAnalyticsFilters] = useState<AnalyticsFilters>(() =>
+    createInitialAnalyticsFilters(),
+  );
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
@@ -62,13 +86,28 @@ export default function App() {
     setUser(null);
     setCatalogs(null);
     setSettings(null);
-    setActivePage('dashboard');
+    setActivePage('overview');
   }
 
   function handleOpenOrdersWithFilter(filters: Partial<OrderFilters>) {
     setPresetOrdersFilter(filters);
     setActivePage('orders');
   }
+
+  async function handleSaveDefaultBillingStatuses(codes: string[]) {
+    if (!user || user.role !== 'admin') return;
+    const res = await apiClient.updateSettings({ billingStatusCodesLoja1: codes });
+    setSettings(res.settings);
+  }
+
+  function handleResetAnalyticsFilters() {
+    setAnalyticsFilters(createInitialAnalyticsFilters());
+  }
+
+  const defaultBillingStatuses =
+    settings?.billingStatusCodesLoja1 && settings.billingStatusCodesLoja1.length > 0
+      ? settings.billingStatusCodesLoja1
+      : ['CF', 'EN'];
 
   if (booting) {
     return (
@@ -100,8 +139,30 @@ export default function App() {
       darkMode={darkMode}
       onToggleDarkMode={() => setDarkMode((v) => !v)}
     >
+      {activePage === 'overview' && (
+        <OverviewPage
+          filters={analyticsFilters}
+          catalogs={catalogs}
+          defaultBillingStatuses={defaultBillingStatuses}
+          isAdmin={user.role === 'admin'}
+          onFiltersChange={setAnalyticsFilters}
+          onResetFilters={handleResetAnalyticsFilters}
+          onSaveDefaultBillingStatuses={handleSaveDefaultBillingStatuses}
+          onOpenOrdersWithFilter={handleOpenOrdersWithFilter}
+        />
+      )}
+
       {activePage === 'dashboard' && (
-        <DashboardPage catalogs={catalogs} onOpenOrdersWithFilter={handleOpenOrdersWithFilter} />
+        <DashboardPage
+          filters={analyticsFilters}
+          catalogs={catalogs}
+          defaultBillingStatuses={defaultBillingStatuses}
+          isAdmin={user.role === 'admin'}
+          onFiltersChange={setAnalyticsFilters}
+          onResetFilters={handleResetAnalyticsFilters}
+          onSaveDefaultBillingStatuses={handleSaveDefaultBillingStatuses}
+          onOpenOrdersWithFilter={handleOpenOrdersWithFilter}
+        />
       )}
 
       {activePage === 'orders' && (

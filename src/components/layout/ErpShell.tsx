@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Database,
+  LayoutDashboard,
   LogOut,
   Menu,
   Moon,
@@ -14,7 +15,7 @@ import {
 } from 'lucide-react';
 import type { AuthUser } from '../../types/erp';
 
-export type ActivePage = 'dashboard' | 'orders' | 'settings';
+export type ActivePage = 'overview' | 'dashboard' | 'orders' | 'settings';
 
 interface ErpShellProps {
   appName: string;
@@ -30,9 +31,10 @@ interface ErpShellProps {
 }
 
 const PAGE_TITLES: Record<ActivePage, string> = {
-  dashboard: 'Dashboard Comercial',
+  overview: 'Visão Geral',
+  dashboard: 'Dashboard de Vendas',
   orders: 'Pedidos de Venda',
-  settings: 'Configurações',
+  settings: 'Administração',
 };
 
 export function ErpShell({
@@ -51,9 +53,10 @@ export function ErpShell({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems: Array<{ id: ActivePage; label: string; icon: typeof BarChart3 }> = [
-    { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
+    { id: 'overview', label: 'Visão Geral', icon: LayoutDashboard },
+    { id: 'dashboard', label: 'Dashboard de Vendas', icon: BarChart3 },
     { id: 'orders', label: 'Pedidos de Venda', icon: ShoppingBag },
-    { id: 'settings', label: 'Configurações', icon: Settings },
+    { id: 'settings', label: 'Administração', icon: Settings },
   ];
 
   function handleSelect(page: ActivePage) {

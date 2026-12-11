@@ -1,4 +1,5 @@
 import type {
+  AnalyticsFilters,
   AppSettings,
   AuthUser,
   CatalogosMeta,
@@ -6,7 +7,9 @@ import type {
   OrderFilters,
   OrdersPagedResponse,
   OrigemPedido,
+  OverviewAnalyticsResponse,
   PedidoDetalhe,
+  SalesDashboardResponse,
   UserRole,
 } from '../types/erp';
 
@@ -65,6 +68,25 @@ function buildFilterQueryString(filters: OrderFilters, extra?: Record<string, st
   return params.toString();
 }
 
+function buildAnalyticsQueryString(filters: AnalyticsFilters): string {
+  const params = new URLSearchParams();
+  if (filters.dataInicio) params.set('dataInicio', filters.dataInicio);
+  if (filters.dataFim) params.set('dataFim', filters.dataFim);
+  if (filters.lojaId && filters.lojaId !== 'todas') params.set('lojaId', String(filters.lojaId));
+  if (filters.situacao && filters.situacao !== 'todas') params.set('situacao', filters.situacao);
+  if (filters.statusId && filters.statusId !== 'todos') params.set('statusId', String(filters.statusId));
+  if (filters.vendedorId && filters.vendedorId !== 'todos') params.set('vendedorId', String(filters.vendedorId));
+  if (filters.clienteBusca?.trim()) params.set('clienteBusca', filters.clienteBusca.trim());
+  if (filters.produtoBusca?.trim()) params.set('produtoBusca', filters.produtoBusca.trim());
+  if (filters.pedidoNumero?.trim()) params.set('pedidoNumero', filters.pedidoNumero.trim());
+  if (filters.granularity) params.set('granularity', filters.granularity);
+  if (filters.inactiveDays) params.set('inactiveDays', String(filters.inactiveDays));
+  if (filters.billingStatuses !== undefined) {
+    params.set('billingStatuses', filters.billingStatuses.join(','));
+  }
+  return params.toString();
+}
+
 export const apiClient = {
   getAuthStatus: () =>
     apiRequest<{ setupRequired: boolean; appName: string }>('/api/auth/status'),
@@ -88,6 +110,16 @@ export const apiClient = {
   getDashboardMetrics: (filters: OrderFilters) => {
     const qs = buildFilterQueryString(filters);
     return apiRequest<DashboardMetrics>(`/api/dashboard/metrics${qs ? `?${qs}` : ''}`);
+  },
+
+  getOverviewAnalytics: (filters: AnalyticsFilters) => {
+    const qs = buildAnalyticsQueryString(filters);
+    return apiRequest<OverviewAnalyticsResponse>(`/api/analytics/overview${qs ? `?${qs}` : ''}`);
+  },
+
+  getSalesDashboardAnalytics: (filters: AnalyticsFilters) => {
+    const qs = buildAnalyticsQueryString(filters);
+    return apiRequest<SalesDashboardResponse>(`/api/analytics/sales${qs ? `?${qs}` : ''}`);
   },
 
   getOrders: (filters: OrderFilters) => {

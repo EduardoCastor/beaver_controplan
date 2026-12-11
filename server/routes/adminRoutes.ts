@@ -9,6 +9,7 @@ import {
 import { testSqlConnection } from '../db/sqlServerClient.ts';
 import { requireAdmin, requireAuth } from '../middleware/auth.ts';
 import { HttpError } from '../middleware/errorHandler.ts';
+import { clearAnalyticsCache } from '../services/analyticsService.ts';
 import type { AppSettings, UserRole } from '../../src/types/erp.ts';
 
 export const adminRouter = Router();
@@ -23,6 +24,7 @@ adminRouter.put('/settings', requireAdmin, (req, res, next) => {
   try {
     const body = req.body as Partial<AppSettings>;
     const updated = updateAppSettings(body);
+    clearAnalyticsCache();
     res.json({ settings: updated });
   } catch (err) {
     next(err);

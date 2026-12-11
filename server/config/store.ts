@@ -32,6 +32,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   denseTable: true,
   darkModeDefault: false,
   showIntegrationColumns: true,
+  billingStatusCodesLoja1: ['CF', 'EN'],
   stores: [
     {
       lojaId: 1,
@@ -93,6 +94,9 @@ function readState(): PersistedState {
         ...DEFAULT_SETTINGS,
         ...(parsed.settings || {}),
         stores: parsed.settings?.stores?.length ? parsed.settings.stores : DEFAULT_SETTINGS.stores,
+        billingStatusCodesLoja1: Array.isArray(parsed.settings?.billingStatusCodesLoja1)
+          ? normalizeBillingStatusCodes(parsed.settings.billingStatusCodesLoja1)
+          : DEFAULT_SETTINGS.billingStatusCodesLoja1,
         statusOverrides: parsed.settings?.statusOverrides || {},
       },
       users: Array.isArray(parsed.users) ? parsed.users : [],
@@ -269,6 +273,9 @@ export function updateAppSettings(partial: Partial<AppSettings>): AppSettings {
         ? partial.showIntegrationColumns
         : state.settings.showIntegrationColumns,
     stores: Array.isArray(partial.stores) && partial.stores.length ? partial.stores : state.settings.stores,
+    billingStatusCodesLoja1: Array.isArray(partial.billingStatusCodesLoja1)
+      ? normalizeBillingStatusCodes(partial.billingStatusCodesLoja1)
+      : state.settings.billingStatusCodesLoja1,
     statusOverrides:
       partial.statusOverrides && typeof partial.statusOverrides === 'object'
         ? normalizeStatusOverrides(partial.statusOverrides)
@@ -277,6 +284,20 @@ export function updateAppSettings(partial: Partial<AppSettings>): AppSettings {
   state.settings = next;
   writeState(state);
   return next;
+}
+
+function normalizeBillingStatusCodes(raw: unknown[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') continue;
+    const clean = item.trim().toUpperCase();
+    if (/^[A-Z0-9_-]{1,10}$/.test(clean) && !seen.has(clean)) {
+      seen.add(clean);
+      out.push(clean);
+    }
+  }
+  return out;
 }
 
 function normalizeStatusOverrides(raw: Record<string | number, SituacaoCategoria>): Record<number, SituacaoCategoria> {

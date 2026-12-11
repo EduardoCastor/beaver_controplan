@@ -1,8 +1,15 @@
 import type { Request } from 'express';
-import type { OrderFilters, OrigemPedido, SituacaoCategoria } from '../../src/types/erp.ts';
+import type {
+  AnalyticsFilters,
+  AnalyticsGranularity,
+  OrderFilters,
+  OrigemPedido,
+  SituacaoCategoria,
+} from '../../src/types/erp.ts';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const VALID_ORIGENS = new Set<OrigemPedido>(['PRE_VENDA', 'NOTA_VENDA']);
+const VALID_GRANULARITIES = new Set<AnalyticsGranularity>(['day', 'week', 'month', 'year']);
 const VALID_SITUACOES = new Set<SituacaoCategoria>([
   'aguardando_confirmacao',
   'aguardando_pagamento',
@@ -86,3 +93,43 @@ export function parseOrderFilters(req: Request): OrderFilters {
     pageSize,
   };
 }
+
+export function parseAnalyticsFilters(req: Request): AnalyticsFilters {
+  const q = req.query;
+  const base = parseOrderFilters(req);
+
+  const granRaw = str(q.granularity, 10);
+  const granularity: AnalyticsGranularity =
+    granRaw && VALID_GRANULARITIES.has(granRaw as AnalyticsGranularity)
+      ? (granRaw as AnalyticsGranularity)
+      : 'day';
+
+  const inactiveNum = Number(q.inactiveDays);
+  const inactiveDays =
+    Number.isInteger(inactiveNum) && inactiveNum >= 1 && inactiveNum <= 3650 ? inactiveNum : 30;
+
+  let billingStatuses: string[] | undefined;
+  if (typeof q.billingStatuses === 'string') {
+    const rawList = q.billingStatuses
+      .split(',')
+      .map((s) => s.trim().toUpperCase())
+      .filter((s) => /^[A-Z0-9_-]{1,10}$/.test(s));
+    billingStatuses = Array.from(new Set(rawList));
+  }
+
+  return {
+    dataInicio: base.dataInicio,
+    dataFim: base.dataFim,
+    lojaId: base.lojaId,
+    situacao: base.situacao,
+    statusId: base.statusId,
+    vendedorId: base.vendedorId,
+    clienteBusca: base.clienteBusca,
+    produtoBusca: base.produtoBusca,
+    pedidoNumero: base.pedidoNumero,
+    granularity,
+    inactiveDays,
+    billingStatuses,
+  };
+}
+

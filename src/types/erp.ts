@@ -55,6 +55,7 @@ export interface AppSettings {
   denseTable: boolean;
   darkModeDefault: boolean;
   showIntegrationColumns: boolean;
+  billingStatusCodesLoja1: string[];
   stores: StoreConfig[];
   statusOverrides: Record<number, SituacaoCategoria>;
 }
@@ -278,3 +279,139 @@ export interface CatalogosMeta {
   statusCatalogo: StatusCatalogoItem[];
   transportadoras: Array<{ nome: string }>;
 }
+
+export type AnalyticsGranularity = 'day' | 'week' | 'month' | 'year';
+
+export interface AnalyticsFilters {
+  dataInicio?: string;
+  dataFim?: string;
+  lojaId?: number | 'todas';
+  situacao?: SituacaoCategoria | 'todas';
+  statusId?: number | 'todos';
+  vendedorId?: number | 'todos';
+  clienteBusca?: string;
+  produtoBusca?: string;
+  pedidoNumero?: string;
+  granularity?: AnalyticsGranularity;
+  inactiveDays?: number;
+  billingStatuses?: string[];
+}
+
+export interface KpiComparison {
+  atual: number;
+  anterior: number | null;
+  variacaoPercentual: number | null;
+}
+
+export interface PeriodRangeInfo {
+  dataInicio: string | null;
+  dataFim: string | null;
+  prevDataInicio: string | null;
+  prevDataFim: string | null;
+  diasPeriodo: number | null;
+  comparacaoDisponivel: boolean;
+}
+
+export interface AnalyticsSeriesPoint {
+  chave: string;
+  label: string;
+  faturamento: number;
+  faturamentoAnterior: number | null;
+  pedidosFaturados: number;
+  pedidosEmAberto: number;
+  pedidosCancelados: number;
+  unidadesVendidas: number;
+  ticketMedio: number;
+  valorLoja1: number;
+  valorLoja2: number;
+  pedidosLoja1: number;
+  pedidosLoja2: number;
+}
+
+export interface OverviewAnalyticsResponse {
+  dataSourceMode: 'sqlserver' | 'demo';
+  period: PeriodRangeInfo;
+  activeBillingStatusesLoja1: string[];
+  inactiveDaysThreshold: number;
+  kpis: {
+    faturamentoPeriodo: KpiComparison;
+    totalPedidosFaturados: KpiComparison;
+    quantidadeItensVendidos: KpiComparison;
+    ticketMedio: KpiComparison;
+    clientesAtivos: KpiComparison;
+    novosClientes: KpiComparison;
+    clientesSemComprasRecentes: number;
+    valorMedioPorPedidoGeral: KpiComparison;
+    pedidosEmAbertoQtd: number;
+    pedidosEmAbertoValor: number;
+    pedidosCanceladosQtd: number;
+  };
+  evolucaoDiaria: AnalyticsSeriesPoint[];
+  evolucaoMensal: AnalyticsSeriesPoint[];
+  comparativoLojas: Array<{
+    lojaId: number;
+    lojaNome: string;
+    pedidosFaturados: number;
+    faturamento: number;
+    unidadesVendidas: number;
+  }>;
+  topVendedores: Array<{
+    vendedorId: number | null;
+    vendedorNome: string;
+    pedidosFaturados: number;
+    faturamento: number;
+    ticketMedio: number;
+  }>;
+  participacaoCanal: Array<{
+    canal: string;
+    pedidos: number;
+    faturamento: number;
+  }>;
+  metodologia: string[];
+}
+
+export interface SalesDashboardResponse {
+  dataSourceMode: 'sqlserver' | 'demo';
+  granularity: AnalyticsGranularity;
+  period: PeriodRangeInfo;
+  activeBillingStatusesLoja1: string[];
+  resumo: {
+    faturamentoAtual: number;
+    faturamentoAnterior: number | null;
+    variacaoFaturamentoPct: number | null;
+    pedidosFaturados: number;
+    pedidosEmAberto: number;
+    pedidosCancelados: number;
+    unidadesVendidas: number;
+    ticketMedio: number;
+  };
+  serieTemporal: AnalyticsSeriesPoint[];
+  evolucaoMensalLojas: AnalyticsSeriesPoint[];
+  comparativoLojas: Array<{
+    lojaId: number;
+    lojaNome: string;
+    pedidosFaturados: number;
+    faturamento: number;
+    ticketMedio: number;
+  }>;
+  distribuicaoSituacao: Array<{
+    categoria: SituacaoCategoria;
+    label: string;
+    quantidade: number;
+    valorTotal: number;
+  }>;
+  vendasPorVendedor: Array<{
+    vendedorId: number | null;
+    vendedorNome: string;
+    pedidosFaturados: number;
+    faturamento: number;
+    ticketMedio: number;
+  }>;
+  participacaoMarketplace: Array<{
+    canal: string;
+    quantidade: number;
+    valorTotal: number;
+  }>;
+  metodologia: string[];
+}
+

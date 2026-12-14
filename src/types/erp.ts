@@ -30,6 +30,12 @@ export interface AppPermissions {
   productsStockPurchase: boolean;
   export: boolean;
   admin: boolean;
+  financialOverview: boolean;
+  financialReceivable: boolean;
+  financialPayable: boolean;
+  financialCashFlow: boolean;
+  financialDelinquency: boolean;
+  financialSuppliers: boolean;
 }
 
 export type PermissionKey = keyof AppPermissions;

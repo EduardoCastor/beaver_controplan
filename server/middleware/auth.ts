@@ -8,7 +8,7 @@ import type {
   PermissionKey,
   UserRole,
 } from '../../src/types/erp.ts';
-import { getRoleFallbackPermissions, hasPermission } from '../../src/utils/permissions.ts';
+import { EMPTY_PERMISSIONS, getRoleFallbackPermissions, hasPermission } from '../../src/utils/permissions.ts';
 
 export interface AuthenticatedRequest extends Request {
   user?: AuthUser;
@@ -84,7 +84,10 @@ export function verifySessionToken(token: string): AuthUser | null {
       authSource: payload.authSource,
       controplanUserId: payload.controplanUserId,
       groups: Array.isArray(payload.groups) ? payload.groups : [],
-      permissions: payload.permissions || getRoleFallbackPermissions(payload.role),
+      permissions: {
+        ...EMPTY_PERMISSIONS,
+        ...(payload.permissions || getRoleFallbackPermissions(payload.role)),
+      },
       vendedorId: payload.vendedorId ?? null,
       vendedorNome: payload.vendedorNome ?? null,
     };

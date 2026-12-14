@@ -4,6 +4,7 @@ import { getSqlPool } from '../db/sqlServerClient.ts';
 import type { AuthUser } from '../../src/types/erp.ts';
 import {
   resolveControplanAccess,
+  type ControplanFinancialMenuInput,
   type ControplanGroupInput,
 } from '../../src/utils/permissions.ts';
 
@@ -92,6 +93,7 @@ export interface ControplanVendedorMatch {
 export interface ControplanDataGateway {
   fetchUsuarios: () => Promise<ControplanUsuarioRow[]>;
   fetchUserGroups: (usuarioId: number) => Promise<ControplanGroupInput[]>;
+  fetchVisibleFinancialMenus?: (grupoIds: number[]) => Promise<ControplanFinancialMenuInput[]>;
   fetchVendedorByLogin: (normalizedLogin: string) => Promise<ControplanVendedorMatch | null>;
 }
 
@@ -136,6 +138,50 @@ const defaultControplanGateway: ControplanDataGateway = {
       grupoId: Number(g.GrupoId),
       nome: (g.Nome || '').trim(),
     }));
+  },
+
+  async fetchVisibleFinancialMenus(grupoIds: number[]): Promise<ControplanFinancialMenuInput[]> {
+    const validIds = Array.from(new Set(grupoIds.filter((id) => Number.isInteger(id) && id > 0)));
+    if (validIds.length === 0) return [];
+
+    try {
+      const pool = await getSqlPool();
+      const request = pool.request();
+      const placeholders = validIds.map((gid, index) => {
+        const paramName = `gid${index}`;
+        request.input(paramName, sqlLib.Int, gid);
+        return `@${paramName}`;
+      });
+
+      const result = await request.query<{
+        MenuId: number;
+        Acao: string | null;
+        Caption: string | null;
+      }>(`
+        SELECT DISTINCT
+          m.MenuId,
+          LOWER(RTRIM(ISNULL(m.Acao, ''))) AS Acao,
+          RTRIM(ISNULL(m.Caption, '')) AS Caption
+        FROM Menu.dbo.GrupoMenu gm
+        INNER JOIN Menu.dbo.Menu m ON m.MenuId = gm.MenuId
+        WHERE gm.GrupoId IN (${placeholders.join(', ')})
+          AND ISNULL(gm.Visivel, 0) = 1
+          AND m.SistemaId = 17;
+      `);
+
+      return result.recordset.map((row) => ({
+        menuId: Number(row.MenuId),
+        acao: (row.Acao || '').trim().toLowerCase(),
+        caption: (row.Caption || '').trim(),
+      }));
+    } catch (err) {
+      const msg = err instanceof Error ? err.message.split('\n')[0] : 'Erro desconhecido';
+      console.warn(
+        '[ControPlan Auth] Falha ao consultar Menu.dbo.Menu/GrupoMenu (módulo financeiro permanecerá bloqueado):',
+        msg,
+      );
+      return [];
+    }
   },
 
   async fetchVendedorByLogin(normalizedLogin: string): Promise<ControplanVendedorMatch | null> {
@@ -227,7 +273,14 @@ export async function authenticateWithControplan(
     return { ok: false, reason: 'BACKEND_UNAVAILABLE' };
   }
 
-  const access = resolveControplanAccess(groups);
+  let visibleFinancialMenus: ControplanFinancialMenuInput[] = [];
+  if (groups.length > 0 && gateway.fetchVisibleFinancialMenus) {
+    visibleFinancialMenus = await gateway.fetchVisibleFinancialMenus(
+      groups.map((g) => g.grupoId),
+    );
+  }
+
+  const access = resolveControplanAccess(groups, visibleFinancialMenus);
   if (!access.hasWebAccess) {
     return {
       ok: false,
@@ -272,10 +325,21 @@ export async function checkControplanMenuReadAccess(): Promise<{
         (SELECT COUNT(*) FROM Menu.dbo.Grupo) AS totalGrupos;
     `);
     const total = Number(res.recordset[0]?.total ?? 0);
+    let menuFinStatus = 'Menus financeiros ativos';
+    try {
+      await pool.request().query(`
+        SELECT TOP 1 m.MenuId
+        FROM Menu.dbo.Menu m
+        INNER JOIN Menu.dbo.GrupoMenu gm ON gm.MenuId = m.MenuId
+        WHERE m.SistemaId = 17;
+      `);
+    } catch {
+      menuFinStatus = 'aguardando SELECT em Menu.dbo.Menu e Menu.dbo.GrupoMenu para módulo financeiro';
+    }
     return {
       reachable: true,
       userCount: total,
-      message: `Integração ControPlan ativa (${total} usuários cadastrados com acesso às tabelas de grupos).`,
+      message: `Integração ControPlan ativa (${total} usuários cadastrados; ${menuFinStatus}).`,
     };
   } catch (err) {
     const raw = err instanceof Error ? err.message.split('\n')[0] : 'Erro de permissão ou conexão';

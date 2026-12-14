@@ -1,0 +1,4133 @@
+{
+"SELECT\r\n    CAST(c.TABLE_NAME AS NVARCHAR(128)) COLLATE Latin1_General_CI_AS AS Tabela,\r\n    c.ORDINAL_POSITION AS Ordem,\r\n    CAST(c.COLUMN_NAME AS NVARCHAR(128)) COLLATE Latin1_General_CI_AS AS Coluna,\r\n    CAST(c.DATA_TYPE AS NVARCHAR(64)) COLLATE Latin1_General_CI_AS AS Tipo,\r\n    c.IS_NULLABLE AS Nulo\r\nFROM Gwnet.INFORMATION_SCHEMA.COLUMNS c\r\nINNER JOIN Gwnet.sys.tables t ON t.name = c.TABLE_NAME\r\nINNER JOIN Gwnet.sys.partitions p ON p.object_id = t.object_id AND p.index_id IN (0, 1)\r\nWHERE (\r\n    c.TABLE_NAME LIKE '%pag%' OR c.TABLE_NAME LIKE '%rec%' OR c.TABLE_NAME LIKE '%fin%'\r\n    OR c.TABLE_NAME LIKE '%tit%' OR c.TABLE_NAME LIKE '%parc%' OR c.TABLE_NAME LIKE '%baix%'\r\n    OR c.TABLE_NAME LIKE '%caix%' OR c.TABLE_NAME LIKE '%banc%' OR c.TABLE_NAME LIKE '%cont%'\r\n    OR c.TABLE_NAME LIKE '%cheq%' OR c.TABLE_NAME LIKE '%mov%' OR c.TABLE_NAME LIKE '%cobr%'\r\n    OR c.TABLE_NAME LIKE '%cart%' OR c.TABLE_NAME LIKE '%cust%' OR c.TABLE_NAME LIKE '%plano%'\r\n    OR c.TABLE_NAME LIKE '%reneg%'\r\n)\r\nGROUP BY c.TABLE_NAME, c.ORDINAL_POSITION, c.COLUMN_NAME, c.DATA_TYPE, c.IS_NULLABLE\r\nHAVING SUM(p.rows) > 0\r\nORDER BY c.TABLE_NAME, c.ORDINAL_POSITION;": [
+	{
+		"Tabela" : "Banco",
+		"Ordem" : 1,
+		"Coluna" : "BancoId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "Banco",
+		"Ordem" : 2,
+		"Coluna" : "cd_bacen",
+		"Tipo" : "char",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "Banco",
+		"Ordem" : 3,
+		"Coluna" : "ds_banco",
+		"Tipo" : "char",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "Banco",
+		"Ordem" : 4,
+		"Coluna" : "digito",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Banco",
+		"Ordem" : 5,
+		"Coluna" : "sigla",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Banco",
+		"Ordem" : 6,
+		"Coluna" : "logo",
+		"Tipo" : "image",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Banco",
+		"Ordem" : 7,
+		"Coluna" : "cmc7",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Banco",
+		"Ordem" : 8,
+		"Coluna" : "Cd_Camara",
+		"Tipo" : "varchar",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 1,
+		"Coluna" : "BancoContaId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 2,
+		"Coluna" : "NumeroAgencia",
+		"Tipo" : "char",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 3,
+		"Coluna" : "DvAgencia",
+		"Tipo" : "char",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 4,
+		"Coluna" : "NumeroConta",
+		"Tipo" : "char",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 5,
+		"Coluna" : "DvConta",
+		"Tipo" : "char",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 6,
+		"Coluna" : "Telefone",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 7,
+		"Coluna" : "SaldoAtual",
+		"Tipo" : "decimal",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 8,
+		"Coluna" : "End_complemento",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 9,
+		"Coluna" : "cobNumero",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 10,
+		"Coluna" : "cobDV",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 11,
+		"Coluna" : "cobPraca",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 12,
+		"Coluna" : "cobTarifa",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 13,
+		"Coluna" : "cobDocumento",
+		"Tipo" : "numeric",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 14,
+		"Coluna" : "cobCarteira",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 15,
+		"Coluna" : "Lojaid",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 16,
+		"Coluna" : "BancoId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 17,
+		"Coluna" : "cepID",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 18,
+		"Coluna" : "cedente",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 19,
+		"Coluna" : "cobtipoimp",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 20,
+		"Coluna" : "conciliacao",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 21,
+		"Coluna" : "Senha",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 22,
+		"Coluna" : "Cod_Trans",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 23,
+		"Coluna" : "cobtipoLayout",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 24,
+		"Coluna" : "COD_JUROS",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 25,
+		"Coluna" : "COB_TIPO",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 26,
+		"Coluna" : "ESPECIE_DOC",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 27,
+		"Coluna" : "seq_remessa",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 28,
+		"Coluna" : "varcarteira",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 29,
+		"Coluna" : "Cnpj",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 30,
+		"Coluna" : "RemessaProducao",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 31,
+		"Coluna" : "seq_remessa_pag",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 32,
+		"Coluna" : "Cod_Conv_Pag",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 33,
+		"Coluna" : "ContasDebId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 34,
+		"Coluna" : "ContasCredId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 35,
+		"Coluna" : "Ativo",
+		"Tipo" : "bit",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 36,
+		"Coluna" : "PerMoraDia",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 37,
+		"Coluna" : "Multa",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 38,
+		"Coluna" : "cooperativa",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 39,
+		"Coluna" : "numerocliente",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 40,
+		"Coluna" : "tipocarteira",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 41,
+		"Coluna" : "posto",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 42,
+		"Coluna" : "obscobranca1",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 43,
+		"Coluna" : "obscobranca2",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 44,
+		"Coluna" : "idconta",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 45,
+		"Coluna" : "convenioid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 46,
+		"Coluna" : "plugboleto",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 47,
+		"Coluna" : "BolePix",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoConta",
+		"Ordem" : 48,
+		"Coluna" : "agrupacobemail",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoMov",
+		"Ordem" : 1,
+		"Coluna" : "BancoMovId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "BancoMov",
+		"Ordem" : 2,
+		"Coluna" : "data",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoMov",
+		"Ordem" : 3,
+		"Coluna" : "Documento",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoMov",
+		"Ordem" : 4,
+		"Coluna" : "DC",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoMov",
+		"Ordem" : 5,
+		"Coluna" : "valorlanca",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoMov",
+		"Ordem" : 6,
+		"Coluna" : "SaldoApos",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoMov",
+		"Ordem" : 7,
+		"Coluna" : "cpmf",
+		"Tipo" : "bit",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "BancoMov",
+		"Ordem" : 8,
+		"Coluna" : "BancoContaId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "BancoMov",
+		"Ordem" : 9,
+		"Coluna" : "FluxoFinanceiroId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoMov",
+		"Ordem" : 10,
+		"Coluna" : "FebrabanTipoLanID",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoMov",
+		"Ordem" : 11,
+		"Coluna" : "Historico",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoMov",
+		"Ordem" : 12,
+		"Coluna" : "obs",
+		"Tipo" : "text",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoPreMov",
+		"Ordem" : 1,
+		"Coluna" : "BancoPreMovID",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "BancoPreMov",
+		"Ordem" : 2,
+		"Coluna" : "data",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoPreMov",
+		"Ordem" : 3,
+		"Coluna" : "Documento",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoPreMov",
+		"Ordem" : 4,
+		"Coluna" : "DC",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoPreMov",
+		"Ordem" : 5,
+		"Coluna" : "valorlanca",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoPreMov",
+		"Ordem" : 6,
+		"Coluna" : "SaldoApos",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoPreMov",
+		"Ordem" : 7,
+		"Coluna" : "cpmf",
+		"Tipo" : "bit",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "BancoPreMov",
+		"Ordem" : 8,
+		"Coluna" : "BancoContaId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoPreMov",
+		"Ordem" : 9,
+		"Coluna" : "FebrabanTipoLanID",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoPreMov",
+		"Ordem" : 10,
+		"Coluna" : "BancoMovId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "BancoPreMov",
+		"Ordem" : 11,
+		"Coluna" : "Historico",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 1,
+		"Coluna" : "caixaId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 2,
+		"Coluna" : "NumeroCaixa",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 3,
+		"Coluna" : "vl_saldo",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 4,
+		"Coluna" : "lojaID",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 5,
+		"Coluna" : "Centralizador",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 6,
+		"Coluna" : "Vendedorid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 7,
+		"Coluna" : "ValorMaximoDiario",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 8,
+		"Coluna" : "ValorMxDiferenca",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 9,
+		"Coluna" : "ImpDif_Positiva",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 10,
+		"Coluna" : "ImpDif_Negativa",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 11,
+		"Coluna" : "TransfNegativa",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 12,
+		"Coluna" : "ImpNfce",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 13,
+		"Coluna" : "Serie",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 14,
+		"Coluna" : "IMPNFE",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 15,
+		"Coluna" : "impcobranca",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 16,
+		"Coluna" : "NFCe",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 17,
+		"Coluna" : "Ativo",
+		"Tipo" : "bit",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 18,
+		"Coluna" : "ContasCredId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 19,
+		"Coluna" : "ContasDebId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "caixa",
+		"Ordem" : 20,
+		"Coluna" : "pdvautoservico",
+		"Tipo" : "bit",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CaixaDia",
+		"Ordem" : 1,
+		"Coluna" : "CaixaDiaId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CaixaDia",
+		"Ordem" : 2,
+		"Coluna" : "dt_mov",
+		"Tipo" : "datetime",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CaixaDia",
+		"Ordem" : 3,
+		"Coluna" : "HoraAbre",
+		"Tipo" : "datetime",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CaixaDia",
+		"Ordem" : 4,
+		"Coluna" : "HoraFecha",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaDia",
+		"Ordem" : 5,
+		"Coluna" : "CaixaId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CaixaDia",
+		"Ordem" : 6,
+		"Coluna" : "VendedorId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CaixaDiaDetalhe",
+		"Ordem" : 1,
+		"Coluna" : "CaixaDiaDetalheId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CaixaDiaDetalhe",
+		"Ordem" : 2,
+		"Coluna" : "CaixaDiaId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CaixaDiaDetalhe",
+		"Ordem" : 3,
+		"Coluna" : "ModalidadeId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CaixaDiaDetalhe",
+		"Ordem" : 4,
+		"Coluna" : "Valor",
+		"Tipo" : "numeric",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CaixaDiaDetalhe",
+		"Ordem" : 5,
+		"Coluna" : "qtd",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaDiaLog",
+		"Ordem" : 1,
+		"Coluna" : "CaixaDiaLogId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CaixaDiaLog",
+		"Ordem" : 2,
+		"Coluna" : "CaixaDiaId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CaixaDiaLog",
+		"Ordem" : 3,
+		"Coluna" : "IP",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaDiaLog",
+		"Ordem" : 4,
+		"Coluna" : "Data",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaDiaLog",
+		"Ordem" : 5,
+		"Coluna" : "Host",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaDiaLog",
+		"Ordem" : 6,
+		"Coluna" : "App",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaDiaLog",
+		"Ordem" : 7,
+		"Coluna" : "Usuario",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaDiaLog",
+		"Ordem" : 8,
+		"Coluna" : "Abre",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaDiaLog",
+		"Ordem" : 9,
+		"Coluna" : "Fecha",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaMov",
+		"Ordem" : 1,
+		"Coluna" : "CaixaMovId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CaixaMov",
+		"Ordem" : 2,
+		"Coluna" : "Data",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaMov",
+		"Ordem" : 3,
+		"Coluna" : "NumDoc",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaMov",
+		"Ordem" : 4,
+		"Coluna" : "dc",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaMov",
+		"Ordem" : 5,
+		"Coluna" : "Vl_lancamento",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaMov",
+		"Ordem" : 6,
+		"Coluna" : "caixaId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CaixaMov",
+		"Ordem" : 7,
+		"Coluna" : "FluxoFinanceiroId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaMov",
+		"Ordem" : 8,
+		"Coluna" : "BancoMovId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaMov",
+		"Ordem" : 9,
+		"Coluna" : "OperadorId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaMov",
+		"Ordem" : 10,
+		"Coluna" : "ModalidadeId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CaixaMov",
+		"Ordem" : 11,
+		"Coluna" : "Historico",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaMov",
+		"Ordem" : 12,
+		"Coluna" : "CaixaDiaId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaMov",
+		"Ordem" : 13,
+		"Coluna" : "CaixaEntregaId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CaixaMov",
+		"Ordem" : 14,
+		"Coluna" : "PixRecebidoID",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CartaoBandeira",
+		"Ordem" : 1,
+		"Coluna" : "CartaoBandeiraId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CartaoBandeira",
+		"Ordem" : 2,
+		"Coluna" : "cd_bandeira",
+		"Tipo" : "char",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CartaoBandeira",
+		"Ordem" : 3,
+		"Coluna" : "ds_bandeira",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CartaoBandeira",
+		"Ordem" : 4,
+		"Coluna" : "logotipo",
+		"Tipo" : "image",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CartaoBandeira",
+		"Ordem" : 5,
+		"Coluna" : "credito",
+		"Tipo" : "bit",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CartaoBandeira",
+		"Ordem" : 6,
+		"Coluna" : "debito",
+		"Tipo" : "bit",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CartaoBandeira",
+		"Ordem" : 7,
+		"Coluna" : "Cielo",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CartaoBandeira",
+		"Ordem" : 8,
+		"Coluna" : "RedeCard",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CartaoBandeira",
+		"Ordem" : 9,
+		"Coluna" : "GetNet",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CartaoBandeira",
+		"Ordem" : 10,
+		"Coluna" : "Cnpj",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CartaoTaxa",
+		"Ordem" : 1,
+		"Coluna" : "CartaoTaxaId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CartaoTaxa",
+		"Ordem" : 2,
+		"Coluna" : "CartaoId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CartaoTaxa",
+		"Ordem" : 3,
+		"Coluna" : "Parcela",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CartaoTaxa",
+		"Ordem" : 4,
+		"Coluna" : "Taxa",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CentroCusto",
+		"Ordem" : 1,
+		"Coluna" : "CentroCustoId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CentroCusto",
+		"Ordem" : 2,
+		"Coluna" : "cd_CentroCusto",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CentroCusto",
+		"Ordem" : 3,
+		"Coluna" : "ds_CentroCusto",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CestItem",
+		"Ordem" : 1,
+		"Coluna" : "CestItemId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CestItem",
+		"Ordem" : 2,
+		"Coluna" : "Item",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CestItem",
+		"Ordem" : 3,
+		"Coluna" : "Cest",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CestItem",
+		"Ordem" : 4,
+		"Coluna" : "Ncm",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CestItem",
+		"Ordem" : 5,
+		"Coluna" : "Descricao",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CestItem",
+		"Ordem" : 6,
+		"Coluna" : "CestSegmentoId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CestItem",
+		"Ordem" : 7,
+		"Coluna" : "EscalaRelevante",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ChequeEmi",
+		"Ordem" : 1,
+		"Coluna" : "ChequeEmiId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "ChequeEmi",
+		"Ordem" : 2,
+		"Coluna" : "Cheque",
+		"Tipo" : "char",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "ChequeEmi",
+		"Ordem" : 3,
+		"Coluna" : "dt_emi",
+		"Tipo" : "datetime",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "ChequeEmi",
+		"Ordem" : 4,
+		"Coluna" : "dt_ven",
+		"Tipo" : "datetime",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "ChequeEmi",
+		"Ordem" : 5,
+		"Coluna" : "Valor",
+		"Tipo" : "decimal",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "ChequeEmi",
+		"Ordem" : 6,
+		"Coluna" : "BancoContaId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "ChequeEmi",
+		"Ordem" : 7,
+		"Coluna" : "BancoPreMovId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 1,
+		"Coluna" : "CntCobBancoId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 2,
+		"Coluna" : "CodBarraBanco",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 3,
+		"Coluna" : "NossoNumero",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 4,
+		"Coluna" : "dvNossoNumero",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 5,
+		"Coluna" : "vl_pago",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 6,
+		"Coluna" : "vl_titulo",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 7,
+		"Coluna" : "dt_emi",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 8,
+		"Coluna" : "dt_venc",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 9,
+		"Coluna" : "TarifaBancaria",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 10,
+		"Coluna" : "Multa",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 11,
+		"Coluna" : "Juros",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 12,
+		"Coluna" : "PracaPagamento",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 13,
+		"Coluna" : "obs",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 14,
+		"Coluna" : "Usuario",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 15,
+		"Coluna" : "BancoContaId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 16,
+		"Coluna" : "Cedente",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 17,
+		"Coluna" : "Especie",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 18,
+		"Coluna" : "Moeda",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 19,
+		"Coluna" : "Carteira",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 20,
+		"Coluna" : "adValTarifaCodBarra",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 21,
+		"Coluna" : "ImpValTarifaOutrosAcrecimos",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 22,
+		"Coluna" : "NossoNumeroCob",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 23,
+		"Coluna" : "CodBanco",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 24,
+		"Coluna" : "Per_Mora_Dia",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 25,
+		"Coluna" : "dataEmissaoServidor",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 26,
+		"Coluna" : "cobDocumento",
+		"Tipo" : "bigint",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 27,
+		"Coluna" : "cob_edi",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 28,
+		"Coluna" : "data_desc",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 29,
+		"Coluna" : "per_desc",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 30,
+		"Coluna" : "IP",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 31,
+		"Coluna" : "dataemissaocobedi",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 32,
+		"Coluna" : "idIntegracao",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 33,
+		"Coluna" : "PAGOEMPIX",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 34,
+		"Coluna" : "RetornoApi",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBanco",
+		"Ordem" : 35,
+		"Coluna" : "RetornoImportado",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "CntCobBancoTitulo",
+		"Ordem" : 1,
+		"Coluna" : "CntCobBancoTituloId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CntCobBancoTitulo",
+		"Ordem" : 2,
+		"Coluna" : "CntCobBancoId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "CntCobBancoTitulo",
+		"Ordem" : 3,
+		"Coluna" : "CntReceberId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 1,
+		"Coluna" : "cntPagarId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 2,
+		"Coluna" : "Titulo",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 3,
+		"Coluna" : "dt_venc",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 4,
+		"Coluna" : "dt_emi",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 5,
+		"Coluna" : "dt_pago",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 6,
+		"Coluna" : "Vl_titulo",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 7,
+		"Coluna" : "vl_desc",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 8,
+		"Coluna" : "vl_acre",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 9,
+		"Coluna" : "vl_pago",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 10,
+		"Coluna" : "obs",
+		"Tipo" : "text",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 11,
+		"Coluna" : "CodBanco",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 12,
+		"Coluna" : "CodBarraBanco",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 13,
+		"Coluna" : "fornecedorID",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 14,
+		"Coluna" : "lojaID",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 15,
+		"Coluna" : "NotaCompraFPId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 16,
+		"Coluna" : "contasId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 17,
+		"Coluna" : "BancoPreMovId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 18,
+		"Coluna" : "NotaTransFPid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 19,
+		"Coluna" : "dt_aceite",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 20,
+		"Coluna" : "titulo_localid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 21,
+		"Coluna" : "ChequeEmiId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 22,
+		"Coluna" : "FluxoFinanceiroId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 23,
+		"Coluna" : "duplicata",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 24,
+		"Coluna" : "FluxoFinanceiroidJuros",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 25,
+		"Coluna" : "ContasIdJuros",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 26,
+		"Coluna" : "operadorid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 27,
+		"Coluna" : "cntPagarParcialId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 28,
+		"Coluna" : "banco",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 29,
+		"Coluna" : "agencia",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 30,
+		"Coluna" : "dv_age",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 31,
+		"Coluna" : "conta",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 32,
+		"Coluna" : "dv_conta",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 33,
+		"Coluna" : "tipoconta",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 34,
+		"Coluna" : "tipoaviso",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 35,
+		"Coluna" : "dt_geracao",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagar",
+		"Ordem" : 36,
+		"Coluna" : "usuario_remessa",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 1,
+		"Coluna" : "cntPagarHistId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 2,
+		"Coluna" : "cntPagarId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 3,
+		"Coluna" : "Titulo",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 4,
+		"Coluna" : "dt_venc",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 5,
+		"Coluna" : "dt_emi",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 6,
+		"Coluna" : "dt_pago",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 7,
+		"Coluna" : "Vl_titulo",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 8,
+		"Coluna" : "vl_desc",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 9,
+		"Coluna" : "vl_acre",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 10,
+		"Coluna" : "vl_pago",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 11,
+		"Coluna" : "obs",
+		"Tipo" : "text",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 12,
+		"Coluna" : "CodBanco",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 13,
+		"Coluna" : "CodBarraBanco",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 14,
+		"Coluna" : "fornecedorID",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 15,
+		"Coluna" : "lojaID",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 16,
+		"Coluna" : "NotaCompraFPId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 17,
+		"Coluna" : "contasId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 18,
+		"Coluna" : "BancoPreMovID",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 19,
+		"Coluna" : "NotaTransFPid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 20,
+		"Coluna" : "dt_aceite",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 21,
+		"Coluna" : "titulo_localid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 22,
+		"Coluna" : "ChequeEmiId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 23,
+		"Coluna" : "DataAlteracao",
+		"Tipo" : "datetime",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 24,
+		"Coluna" : "Operacao",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 25,
+		"Coluna" : "Usuario",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 26,
+		"Coluna" : "FluxoFinanceiroId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 27,
+		"Coluna" : "duplicata",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 28,
+		"Coluna" : "FluxoFinanceiroIdJuros",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntPagarHist",
+		"Ordem" : 29,
+		"Coluna" : "ContasIdJuros",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 1,
+		"Coluna" : "cntReceberId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 2,
+		"Coluna" : "Titulo",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 3,
+		"Coluna" : "dt_venc",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 4,
+		"Coluna" : "dt_emi",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 5,
+		"Coluna" : "dt_pago",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 6,
+		"Coluna" : "Vl_titulo",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 7,
+		"Coluna" : "vl_desc",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 8,
+		"Coluna" : "vl_acre",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 9,
+		"Coluna" : "vl_pago",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 10,
+		"Coluna" : "obs",
+		"Tipo" : "text",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 11,
+		"Coluna" : "CodBanco",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 12,
+		"Coluna" : "CodBarraBanco",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 13,
+		"Coluna" : "lojaID",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 14,
+		"Coluna" : "clienteId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 15,
+		"Coluna" : "contasId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 16,
+		"Coluna" : "BancoMovId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 17,
+		"Coluna" : "DuplicataId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 18,
+		"Coluna" : "Dt_aceite",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 19,
+		"Coluna" : "Titulo_localid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 20,
+		"Coluna" : "TriplicataId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 21,
+		"Coluna" : "LoteRecId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 22,
+		"Coluna" : "dt_pg_cli",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 23,
+		"Coluna" : "dt_credito",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 24,
+		"Coluna" : "BancoContaId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 25,
+		"Coluna" : "NossoNumero",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 26,
+		"Coluna" : "NossoNumeroCob",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 27,
+		"Coluna" : "cobranca",
+		"Tipo" : "varbinary",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 28,
+		"Coluna" : "cob_edi",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 29,
+		"Coluna" : "CUPOMFISCAL",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 30,
+		"Coluna" : "BONIFICACAO",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 31,
+		"Coluna" : "dataemissaocobedi",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 32,
+		"Coluna" : "NotaComprafpId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 33,
+		"Coluna" : "Pgto_Indicacao",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 34,
+		"Coluna" : "CntReceberIdBonificacao",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 35,
+		"Coluna" : "NotaDebito",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceber",
+		"Ordem" : 36,
+		"Coluna" : "vl_retencao",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 1,
+		"Coluna" : "cntReceberHistId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 2,
+		"Coluna" : "cntReceberId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 3,
+		"Coluna" : "Titulo",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 4,
+		"Coluna" : "dt_venc",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 5,
+		"Coluna" : "dt_emi",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 6,
+		"Coluna" : "dt_pago",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 7,
+		"Coluna" : "Vl_titulo",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 8,
+		"Coluna" : "vl_desc",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 9,
+		"Coluna" : "vl_acre",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 10,
+		"Coluna" : "vl_pago",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 11,
+		"Coluna" : "obs",
+		"Tipo" : "text",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 12,
+		"Coluna" : "CodBanco",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 13,
+		"Coluna" : "CodBarraBanco",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 14,
+		"Coluna" : "lojaID",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 15,
+		"Coluna" : "clienteId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 16,
+		"Coluna" : "contasId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 17,
+		"Coluna" : "BancoMovId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 18,
+		"Coluna" : "DuplicataId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 19,
+		"Coluna" : "Dt_aceite",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 20,
+		"Coluna" : "Titulo_localid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 21,
+		"Coluna" : "DataAlteracao",
+		"Tipo" : "datetime",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 22,
+		"Coluna" : "Operacao",
+		"Tipo" : "char",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 23,
+		"Coluna" : "Usuario",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 24,
+		"Coluna" : "TriplicataID",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 25,
+		"Coluna" : "LoteRecId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 26,
+		"Coluna" : "dt_pg_cli",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 27,
+		"Coluna" : "dt_credito",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 28,
+		"Coluna" : "BancoContaId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 29,
+		"Coluna" : "NossoNumero",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 30,
+		"Coluna" : "NossoNumeroCob",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cntReceberHist",
+		"Ordem" : 31,
+		"Coluna" : "Cobranca",
+		"Tipo" : "varbinary",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Cofins",
+		"Ordem" : 1,
+		"Coluna" : "CofinsId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "Cofins",
+		"Ordem" : 2,
+		"Coluna" : "ds_Cofins",
+		"Tipo" : "char",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "Cofins",
+		"Ordem" : 3,
+		"Coluna" : "Cst",
+		"Tipo" : "char",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "Cofins",
+		"Ordem" : 4,
+		"Coluna" : "Per_Cofins",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Cofins",
+		"Ordem" : 5,
+		"Coluna" : "Val_Cofins",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Cofins",
+		"Ordem" : 6,
+		"Coluna" : "Dt_Alt",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ContaGrupo",
+		"Ordem" : 1,
+		"Coluna" : "ContaGrupoID",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "ContaGrupo",
+		"Ordem" : 2,
+		"Coluna" : "cd_GrupoConta",
+		"Tipo" : "char",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "ContaGrupo",
+		"Ordem" : 3,
+		"Coluna" : "ds_GrupoConta",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ContaGrupo",
+		"Ordem" : 4,
+		"Coluna" : "DC",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "contas",
+		"Ordem" : 1,
+		"Coluna" : "contasId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "contas",
+		"Ordem" : 2,
+		"Coluna" : "cd_conta",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "contas",
+		"Ordem" : 3,
+		"Coluna" : "ds_conta",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "contas",
+		"Ordem" : 4,
+		"Coluna" : "ContaGrupoID",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "contas",
+		"Ordem" : 5,
+		"Coluna" : "CentroCustoId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "contas",
+		"Ordem" : 6,
+		"Coluna" : "arqremessa",
+		"Tipo" : "bit",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "controle_ver",
+		"Ordem" : 1,
+		"Coluna" : "controle_verid",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "controle_ver",
+		"Ordem" : 2,
+		"Coluna" : "nome_arquivo",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "controle_ver",
+		"Ordem" : 3,
+		"Coluna" : "usuario",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "controle_ver",
+		"Ordem" : 4,
+		"Coluna" : "script",
+		"Tipo" : "text",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "controle_ver",
+		"Ordem" : 5,
+		"Coluna" : "versao",
+		"Tipo" : "numeric",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "controle_ver",
+		"Ordem" : 6,
+		"Coluna" : "data",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "controle_ver",
+		"Ordem" : 7,
+		"Coluna" : "Build",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "ControleAtualizacao",
+		"Ordem" : 1,
+		"Coluna" : "ControleAtualizacaoId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "ControleAtualizacao",
+		"Ordem" : 2,
+		"Coluna" : "Modulo",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ControleAtualizacao",
+		"Ordem" : 3,
+		"Coluna" : "Versao",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ControleAtualizacao",
+		"Ordem" : 4,
+		"Coluna" : "Obs",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ControleAtualizacao",
+		"Ordem" : 5,
+		"Coluna" : "DataAtualizacao",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ControleAtualizacao",
+		"Ordem" : 6,
+		"Coluna" : "UsuarioId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ControleAtualizacao",
+		"Ordem" : 7,
+		"Coluna" : "Host",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ControleAtualizacao",
+		"Ordem" : 8,
+		"Coluna" : "Ip",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ControleAtualizacao",
+		"Ordem" : 9,
+		"Coluna" : "Sucesso",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ControleAtualizacao",
+		"Ordem" : 10,
+		"Coluna" : "Erro",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ControleAtualizacaoLog",
+		"Ordem" : 1,
+		"Coluna" : "ControleAtualizacaoLogId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "ControleAtualizacaoLog",
+		"Ordem" : 2,
+		"Coluna" : "ControleAtualizacaoid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ControleAtualizacaoLog",
+		"Ordem" : 3,
+		"Coluna" : "Modulo",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ControleAtualizacaoLog",
+		"Ordem" : 4,
+		"Coluna" : "Versao",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ControleAtualizacaoLog",
+		"Ordem" : 5,
+		"Coluna" : "Obs",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ControleAtualizacaoLog",
+		"Ordem" : 6,
+		"Coluna" : "DataAtualizacao",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ControleAtualizacaoLog",
+		"Ordem" : 7,
+		"Coluna" : "UsuarioId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ControleAtualizacaoLog",
+		"Ordem" : 8,
+		"Coluna" : "Host",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ControleAtualizacaoLog",
+		"Ordem" : 9,
+		"Coluna" : "Ip",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ControleAtualizacaoLog",
+		"Ordem" : 10,
+		"Coluna" : "Sucesso",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ControleAtualizacaoLog",
+		"Ordem" : 11,
+		"Coluna" : "Erro",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "cst_cofins",
+		"Ordem" : 1,
+		"Coluna" : "cst_cofinsID",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cst_cofins",
+		"Ordem" : 2,
+		"Coluna" : "cd_cst",
+		"Tipo" : "char",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "cst_cofins",
+		"Ordem" : 3,
+		"Coluna" : "ds_cst",
+		"Tipo" : "char",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "Custom_Report",
+		"Ordem" : 1,
+		"Coluna" : "Custom_ReportID",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "Custom_Report",
+		"Ordem" : 2,
+		"Coluna" : "Arquivo_frx",
+		"Tipo" : "varbinary",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Custom_Report",
+		"Ordem" : 3,
+		"Coluna" : "Arquivo_frt",
+		"Tipo" : "varbinary",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Custom_Report",
+		"Ordem" : 4,
+		"Coluna" : "EstacaoID",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Custom_Report",
+		"Ordem" : 5,
+		"Coluna" : "LojaID",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Custom_Report",
+		"Ordem" : 6,
+		"Coluna" : "DataInsercao",
+		"Tipo" : "datetime",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "Custom_Report",
+		"Ordem" : 7,
+		"Coluna" : "DataAlteracao",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Custom_Report",
+		"Ordem" : 8,
+		"Coluna" : "Ativo",
+		"Tipo" : "bit",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "Custom_Report",
+		"Ordem" : 9,
+		"Coluna" : "Global",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Custom_Report",
+		"Ordem" : 10,
+		"Coluna" : "NomeReport",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Custom_Report",
+		"Ordem" : 11,
+		"Coluna" : "DescricaoReport",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Endereco_Cobranca",
+		"Ordem" : 1,
+		"Coluna" : "Endereco_cobrancaID",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "Endereco_Cobranca",
+		"Ordem" : 2,
+		"Coluna" : "Cepid",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "Endereco_Cobranca",
+		"Ordem" : 3,
+		"Coluna" : "ClienteId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "Endereco_Cobranca",
+		"Ordem" : 4,
+		"Coluna" : "Contato",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Endereco_Cobranca",
+		"Ordem" : 5,
+		"Coluna" : "Telefone",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Endereco_Cobranca",
+		"Ordem" : 6,
+		"Coluna" : "End_Complemento",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Endereco_Cobranca",
+		"Ordem" : 7,
+		"Coluna" : "Obs",
+		"Tipo" : "text",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "Endereco_Cobranca",
+		"Ordem" : 8,
+		"Coluna" : "Ref_End",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "EnderecoConsultaNf",
+		"Ordem" : 1,
+		"Coluna" : "EnderecoConsultaNfId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "EnderecoConsultaNf",
+		"Ordem" : 2,
+		"Coluna" : "Endereco",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "EnderecoConsultaNf",
+		"Ordem" : 3,
+		"Coluna" : "Producao",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "EnderecoConsultaNf",
+		"Ordem" : 4,
+		"Coluna" : "UfId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "EnderecoConsultaNf",
+		"Ordem" : 5,
+		"Coluna" : "CdUf",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "EnvioCobrancaEmailLog",
+		"Ordem" : 1,
+		"Coluna" : "EnvioCobrancaEmailLogId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "EnvioCobrancaEmailLog",
+		"Ordem" : 2,
+		"Coluna" : "LojaId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "EnvioCobrancaEmailLog",
+		"Ordem" : 3,
+		"Coluna" : "CntCobBancoId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "EnvioCobrancaEmailLog",
+		"Ordem" : 4,
+		"Coluna" : "Email",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "EnvioCobrancaEmailLog",
+		"Ordem" : 5,
+		"Coluna" : "CaminhoExportacao",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "EnvioCobrancaEmailLog",
+		"Ordem" : 6,
+		"Coluna" : "DataEnvio",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "EnvioCobrancaEmailLog",
+		"Ordem" : 7,
+		"Coluna" : "Usuario",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "EnvioCobrancaEmailLog",
+		"Ordem" : 8,
+		"Coluna" : "Ip",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "EnvioCobrancaEmailLog",
+		"Ordem" : 9,
+		"Coluna" : "Estacao",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "FluxoFinanceiro",
+		"Ordem" : 1,
+		"Coluna" : "FluxoFinanceiroId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "FluxoFinanceiro",
+		"Ordem" : 2,
+		"Coluna" : "data",
+		"Tipo" : "datetime",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "FluxoFinanceiro",
+		"Ordem" : 3,
+		"Coluna" : "historico",
+		"Tipo" : "text",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "FluxoFinanceiro",
+		"Ordem" : 4,
+		"Coluna" : "valor",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "FluxoFinanceiro",
+		"Ordem" : 5,
+		"Coluna" : "contasId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "FluxoFinanceiro",
+		"Ordem" : 6,
+		"Coluna" : "lojaID",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "FluxoFinanceiro",
+		"Ordem" : 7,
+		"Coluna" : "BancoMovId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "FluxoFinanceiro",
+		"Ordem" : 8,
+		"Coluna" : "CaixaMovId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "FluxoFinanceiro",
+		"Ordem" : 9,
+		"Coluna" : "CartaoDepositoID",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LotePag",
+		"Ordem" : 1,
+		"Coluna" : "LotePagId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LotePag",
+		"Ordem" : 2,
+		"Coluna" : "lojaid",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LotePag",
+		"Ordem" : 3,
+		"Coluna" : "fornecedorid",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LotePag",
+		"Ordem" : 4,
+		"Coluna" : "Dt_lote",
+		"Tipo" : "datetime",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LotePag",
+		"Ordem" : 5,
+		"Coluna" : "Vl_titulos",
+		"Tipo" : "decimal",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LotePag",
+		"Ordem" : 6,
+		"Coluna" : "Vl_desconto",
+		"Tipo" : "decimal",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LotePag",
+		"Ordem" : 7,
+		"Coluna" : "Vl_acrescimo",
+		"Tipo" : "decimal",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LotePag",
+		"Ordem" : 8,
+		"Coluna" : "Vl_Recebido",
+		"Tipo" : "decimal",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LotePag",
+		"Ordem" : 9,
+		"Coluna" : "CaixaId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LotePag",
+		"Ordem" : 10,
+		"Coluna" : "NumeroLote",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LotePag",
+		"Ordem" : 11,
+		"Coluna" : "Dt_cancela",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LotePag",
+		"Ordem" : 12,
+		"Coluna" : "Mt_cancela",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LotePag",
+		"Ordem" : 13,
+		"Coluna" : "BancoPreMovId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LotePagPgto",
+		"Ordem" : 1,
+		"Coluna" : "LotePagPgtoid",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LotePagPgto",
+		"Ordem" : 2,
+		"Coluna" : "Modalidadeid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LotePagPgto",
+		"Ordem" : 3,
+		"Coluna" : "Valor",
+		"Tipo" : "decimal",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LotePagPgto",
+		"Ordem" : 4,
+		"Coluna" : "LotePagId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LotePagPgto",
+		"Ordem" : 5,
+		"Coluna" : "Contasid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LotePagPgto",
+		"Ordem" : 6,
+		"Coluna" : "CaixaMovid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LotePagPgto",
+		"Ordem" : 7,
+		"Coluna" : "BancoPreMovId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LotePagtitulo",
+		"Ordem" : 1,
+		"Coluna" : "LotePagtituloid",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LotePagtitulo",
+		"Ordem" : 2,
+		"Coluna" : "Titulo",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LotePagtitulo",
+		"Ordem" : 3,
+		"Coluna" : "dt_venc",
+		"Tipo" : "datetime",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LotePagtitulo",
+		"Ordem" : 4,
+		"Coluna" : "dt_emi",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LotePagtitulo",
+		"Ordem" : 5,
+		"Coluna" : "vl_titulo",
+		"Tipo" : "decimal",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LotePagtitulo",
+		"Ordem" : 6,
+		"Coluna" : "vl_desc",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LotePagtitulo",
+		"Ordem" : 7,
+		"Coluna" : "vl_acre",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LotePagtitulo",
+		"Ordem" : 8,
+		"Coluna" : "vL_pago",
+		"Tipo" : "decimal",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LotePagtitulo",
+		"Ordem" : 9,
+		"Coluna" : "LotePagId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LotePagtitulo",
+		"Ordem" : 10,
+		"Coluna" : "Cntpagarid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LotePagtitulo",
+		"Ordem" : 11,
+		"Coluna" : "BaixaParcial",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LoteRec",
+		"Ordem" : 1,
+		"Coluna" : "LoteRecId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LoteRec",
+		"Ordem" : 2,
+		"Coluna" : "Dt_lote",
+		"Tipo" : "datetime",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LoteRec",
+		"Ordem" : 3,
+		"Coluna" : "Vl_titulos",
+		"Tipo" : "decimal",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LoteRec",
+		"Ordem" : 4,
+		"Coluna" : "Vl_desconto",
+		"Tipo" : "decimal",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LoteRec",
+		"Ordem" : 5,
+		"Coluna" : "Vl_acrescimo",
+		"Tipo" : "decimal",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LoteRec",
+		"Ordem" : 6,
+		"Coluna" : "Vl_Recebido",
+		"Tipo" : "decimal",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LoteRec",
+		"Ordem" : 7,
+		"Coluna" : "CaixaId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LoteRec",
+		"Ordem" : 8,
+		"Coluna" : "NumeroLote",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LoteRec",
+		"Ordem" : 9,
+		"Coluna" : "Lojaid",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LoteRec",
+		"Ordem" : 10,
+		"Coluna" : "Dt_cancela",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LoteRec",
+		"Ordem" : 11,
+		"Coluna" : "Mt_cancela",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LoteRec",
+		"Ordem" : 12,
+		"Coluna" : "Clienteid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LoteRec",
+		"Ordem" : 13,
+		"Coluna" : "BancoPreMovId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LoteRec",
+		"Ordem" : 14,
+		"Coluna" : "CadPdvNfceId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LoteRec",
+		"Ordem" : 15,
+		"Coluna" : "LoteRecIdGw",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LoteRec",
+		"Ordem" : 16,
+		"Coluna" : "lojavendaid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LoteRec",
+		"Ordem" : 17,
+		"Coluna" : "creditoantecipado",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LoteRecPgto",
+		"Ordem" : 1,
+		"Coluna" : "LoteRecPgtoid",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LoteRecPgto",
+		"Ordem" : 2,
+		"Coluna" : "Modalidadeid",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LoteRecPgto",
+		"Ordem" : 3,
+		"Coluna" : "Valor",
+		"Tipo" : "decimal",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LoteRecPgto",
+		"Ordem" : 4,
+		"Coluna" : "LoteRecId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LoteRecPgto",
+		"Ordem" : 5,
+		"Coluna" : "Contasid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LoteRecPgto",
+		"Ordem" : 6,
+		"Coluna" : "CaixaMovid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LoteRecTitulo",
+		"Ordem" : 1,
+		"Coluna" : "LoteRecTituloid",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LoteRecTitulo",
+		"Ordem" : 2,
+		"Coluna" : "Titulo",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LoteRecTitulo",
+		"Ordem" : 3,
+		"Coluna" : "dt_venc",
+		"Tipo" : "datetime",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LoteRecTitulo",
+		"Ordem" : 4,
+		"Coluna" : "dt_emi",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LoteRecTitulo",
+		"Ordem" : 5,
+		"Coluna" : "vl_titulo",
+		"Tipo" : "decimal",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LoteRecTitulo",
+		"Ordem" : 6,
+		"Coluna" : "vl_desc",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LoteRecTitulo",
+		"Ordem" : 7,
+		"Coluna" : "vl_acre",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LoteRecTitulo",
+		"Ordem" : 8,
+		"Coluna" : "vL_pago",
+		"Tipo" : "decimal",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LoteRecTitulo",
+		"Ordem" : 9,
+		"Coluna" : "LoteRecId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "LoteRecTitulo",
+		"Ordem" : 10,
+		"Coluna" : "CntReceberid",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "LoteRecTitulo",
+		"Ordem" : 11,
+		"Coluna" : "BaixaParcial",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "NotaCompraProdutoPreco",
+		"Ordem" : 1,
+		"Coluna" : "NotaCompraProdutoPrecoId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "NotaCompraProdutoPreco",
+		"Ordem" : 2,
+		"Coluna" : "Produto_GradeId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "NotaCompraProdutoPreco",
+		"Ordem" : 3,
+		"Coluna" : "NotaCompraId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "NotaCompraProdutoPreco",
+		"Ordem" : 4,
+		"Coluna" : "PrecoTabelaId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "NotaCompraProdutoPreco",
+		"Ordem" : 5,
+		"Coluna" : "Preco",
+		"Tipo" : "decimal",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "NotaCompraProdutoPreco",
+		"Ordem" : 6,
+		"Coluna" : "Markup",
+		"Tipo" : "decimal",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "NotaCompraProdutoPreco",
+		"Ordem" : 7,
+		"Coluna" : "PromocaoPreco",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "NotaCompraProdutoPreco",
+		"Ordem" : 8,
+		"Coluna" : "PromocaoValidade",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "NotaFiscalEnderecoEntrega",
+		"Ordem" : 1,
+		"Coluna" : "NotaFiscalEnderecoEntregaId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "NotaFiscalEnderecoEntrega",
+		"Ordem" : 2,
+		"Coluna" : "NotaFiscalId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "NotaFiscalEnderecoEntrega",
+		"Ordem" : 3,
+		"Coluna" : "CNPJ",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "NotaFiscalEnderecoEntrega",
+		"Ordem" : 4,
+		"Coluna" : "CPF",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "NotaFiscalEnderecoEntrega",
+		"Ordem" : 5,
+		"Coluna" : "xNome",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "NotaFiscalEnderecoEntrega",
+		"Ordem" : 6,
+		"Coluna" : "xLgr",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "NotaFiscalEnderecoEntrega",
+		"Ordem" : 7,
+		"Coluna" : "nro",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "NotaFiscalEnderecoEntrega",
+		"Ordem" : 8,
+		"Coluna" : "xCpl",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "NotaFiscalEnderecoEntrega",
+		"Ordem" : 9,
+		"Coluna" : "xBairro",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "NotaFiscalEnderecoEntrega",
+		"Ordem" : 10,
+		"Coluna" : "cMun",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "NotaFiscalEnderecoEntrega",
+		"Ordem" : 11,
+		"Coluna" : "xMun",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "NotaFiscalEnderecoEntrega",
+		"Ordem" : 12,
+		"Coluna" : "UF",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "NotaFiscalEnderecoEntrega",
+		"Ordem" : 13,
+		"Coluna" : "CEP",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "NotaFiscalEnderecoEntrega",
+		"Ordem" : 14,
+		"Coluna" : "cPais",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "NotaFiscalEnderecoEntrega",
+		"Ordem" : 15,
+		"Coluna" : "xPais",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "NotaFiscalEnderecoEntrega",
+		"Ordem" : 16,
+		"Coluna" : "fone",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "NotaFiscalEnderecoEntrega",
+		"Ordem" : 17,
+		"Coluna" : "email",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "NotaFiscalEnderecoEntrega",
+		"Ordem" : 18,
+		"Coluna" : "IE",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "PagPeriodoDtBase",
+		"Ordem" : 1,
+		"Coluna" : "PagPeriodoDtBaseId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "PagPeriodoDtBase",
+		"Ordem" : 2,
+		"Coluna" : "Cd_DtBase",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "PagPeriodoDtBase",
+		"Ordem" : 3,
+		"Coluna" : "DsDtBase",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "PrecoHistorico",
+		"Ordem" : 1,
+		"Coluna" : "PrecoHistoricoID",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "PrecoHistorico",
+		"Ordem" : 2,
+		"Coluna" : "preco",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "PrecoHistorico",
+		"Ordem" : 3,
+		"Coluna" : "PrecoDt",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "PrecoHistorico",
+		"Ordem" : 4,
+		"Coluna" : "usuario",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "PrecoHistorico",
+		"Ordem" : 5,
+		"Coluna" : "Markup",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "PrecoHistorico",
+		"Ordem" : 6,
+		"Coluna" : "DescontoMaximo",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "PrecoHistorico",
+		"Ordem" : 7,
+		"Coluna" : "PromocaoPreco",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "PrecoHistorico",
+		"Ordem" : 8,
+		"Coluna" : "PromocaoValidade",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "PrecoHistorico",
+		"Ordem" : 9,
+		"Coluna" : "Historico",
+		"Tipo" : "text",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "PrecoHistorico",
+		"Ordem" : 10,
+		"Coluna" : "produto_gradeID",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "PrecoHistorico",
+		"Ordem" : 11,
+		"Coluna" : "PrecoTabelaId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "PrecoHistorico",
+		"Ordem" : 12,
+		"Coluna" : "Alterado",
+		"Tipo" : "datetime",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "PrecoHistorico",
+		"Ordem" : 13,
+		"Coluna" : "DataLoja",
+		"Tipo" : "datetime",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "PrecoHistorico",
+		"Ordem" : 14,
+		"Coluna" : "Ip",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "PrecoTabela",
+		"Ordem" : 1,
+		"Coluna" : "PrecoTabelaId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "PrecoTabela",
+		"Ordem" : 2,
+		"Coluna" : "cd_tabela",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "PrecoTabela",
+		"Ordem" : 3,
+		"Coluna" : "ds_tabela",
+		"Tipo" : "char",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "PrecoTabela",
+		"Ordem" : 4,
+		"Coluna" : "data_Vigencia",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "PrecoTabela",
+		"Ordem" : 5,
+		"Coluna" : "per_comi",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "PrecoTabela",
+		"Ordem" : 6,
+		"Coluna" : "Dt_Alt",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdMovDoc",
+		"Ordem" : 1,
+		"Coluna" : "ProdMovDocId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "ProdMovDoc",
+		"Ordem" : 2,
+		"Coluna" : "Data",
+		"Tipo" : "datetime",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "ProdMovDoc",
+		"Ordem" : 3,
+		"Coluna" : "Historico",
+		"Tipo" : "nvarchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdMovDoc",
+		"Ordem" : 4,
+		"Coluna" : "CustoTotal",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdMovDoc",
+		"Ordem" : 5,
+		"Coluna" : "QtdItens",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdMovDoc",
+		"Ordem" : 6,
+		"Coluna" : "EntSai",
+		"Tipo" : "char",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "ProdMovDoc",
+		"Ordem" : 7,
+		"Coluna" : "lojaID",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "ProdMovDoc",
+		"Ordem" : 8,
+		"Coluna" : "EstoqueHistoricoId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "ProdMovDoc",
+		"Ordem" : 9,
+		"Coluna" : "TransferenciaId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdMovDoc",
+		"Ordem" : 10,
+		"Coluna" : "NumDoc",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdMovDoc",
+		"Ordem" : 11,
+		"Coluna" : "Tipo",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdMovDoc",
+		"Ordem" : 12,
+		"Coluna" : "OsId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "produto_preco",
+		"Ordem" : 1,
+		"Coluna" : "produto_PrecoID",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "produto_preco",
+		"Ordem" : 2,
+		"Coluna" : "preco",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "produto_preco",
+		"Ordem" : 3,
+		"Coluna" : "precoDt",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "produto_preco",
+		"Ordem" : 4,
+		"Coluna" : "DescontoMaximo",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "produto_preco",
+		"Ordem" : 5,
+		"Coluna" : "Markup",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "produto_preco",
+		"Ordem" : 6,
+		"Coluna" : "PromocaoPreco",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "produto_preco",
+		"Ordem" : 7,
+		"Coluna" : "PromocaoValidade",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "produto_preco",
+		"Ordem" : 8,
+		"Coluna" : "usuario",
+		"Tipo" : "char",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "produto_preco",
+		"Ordem" : 9,
+		"Coluna" : "PrecoTabelaId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "produto_preco",
+		"Ordem" : 10,
+		"Coluna" : "produto_gradeID",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "produto_preco",
+		"Ordem" : 11,
+		"Coluna" : "QtdPromo",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "produto_preco",
+		"Ordem" : 12,
+		"Coluna" : "DataLoja",
+		"Tipo" : "datetime",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "produto_preco",
+		"Ordem" : 13,
+		"Coluna" : "BloqueiaDescontoTotalVenda",
+		"Tipo" : "bit",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "produto_preco",
+		"Ordem" : 14,
+		"Coluna" : "Atumarkup",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "produto_preco",
+		"Ordem" : 15,
+		"Coluna" : "PromocaoInicio",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 1,
+		"Coluna" : "ProdutoMovId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 2,
+		"Coluna" : "QtdLanca",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 3,
+		"Coluna" : "CustoLanca",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 4,
+		"Coluna" : "SaldoAposLcto",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 5,
+		"Coluna" : "SaldoAntesLacto",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 6,
+		"Coluna" : "produtoEstoqueId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 7,
+		"Coluna" : "ProdMovDocId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 8,
+		"Coluna" : "produto_gradeID",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 9,
+		"Coluna" : "CustoAntesLcto",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 10,
+		"Coluna" : "CustoAposLcto",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 11,
+		"Coluna" : "OutrasDespesas",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 12,
+		"Coluna" : "PcVenda",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 13,
+		"Coluna" : "PcCompra",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 14,
+		"Coluna" : "Lote",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 15,
+		"Coluna" : "Dt_Fabricacao",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 16,
+		"Coluna" : "Dt_Validade",
+		"Tipo" : "datetime",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 17,
+		"Coluna" : "ProdutoEstoqueLoteId",
+		"Tipo" : "int",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 18,
+		"Coluna" : "Localizacao",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 19,
+		"Coluna" : "CFOP_Atu_Custo",
+		"Tipo" : "bit",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "ProdutoMov",
+		"Ordem" : 20,
+		"Coluna" : "Qtd_Prd_Lote",
+		"Tipo" : "decimal",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "SituacaoContingencia",
+		"Ordem" : 1,
+		"Coluna" : "SituacaoContingenciaId",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "SituacaoContingencia",
+		"Ordem" : 2,
+		"Coluna" : "CodSituacao",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "SituacaoContingencia",
+		"Ordem" : 3,
+		"Coluna" : "DescSituacao",
+		"Tipo" : "varchar",
+		"Nulo" : "YES"
+	},
+	{
+		"Tabela" : "titulo_local",
+		"Ordem" : 1,
+		"Coluna" : "titulo_localid",
+		"Tipo" : "int",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "titulo_local",
+		"Ordem" : 2,
+		"Coluna" : "cod_local",
+		"Tipo" : "char",
+		"Nulo" : "NO"
+	},
+	{
+		"Tabela" : "titulo_local",
+		"Ordem" : 3,
+		"Coluna" : "ds_local",
+		"Tipo" : "char",
+		"Nulo" : "NO"
+	}
+]}

@@ -3,7 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { envConfig } from './env.ts';
 import type { AppSettings, AuthUser, SituacaoCategoria, UserRole } from '../../src/types/erp.ts';
-import { FULL_ADMIN_PERMISSIONS, getRoleFallbackPermissions } from '../../src/utils/permissions.ts';
+import {
+  DEMO_ADMIN_PERMISSIONS,
+  FULL_ADMIN_PERMISSIONS,
+  getRoleFallbackPermissions,
+} from '../../src/utils/permissions.ts';
 
 interface StoredUserRecord {
   id: string;
@@ -347,6 +351,9 @@ function toPublicUser(u: StoredUserRecord): AuthUser {
     createdAt: u.createdAt,
     authSource: 'local_demo',
     groups: [u.role === 'admin' ? 'Administrador Local' : u.role === 'gestor' ? 'Gestor Local' : 'Consulta Local'],
-    permissions: getRoleFallbackPermissions(u.role),
+    permissions:
+      u.role === 'admin'
+        ? { ...DEMO_ADMIN_PERMISSIONS }
+        : getRoleFallbackPermissions(u.role),
   };
 }

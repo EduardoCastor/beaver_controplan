@@ -8,6 +8,12 @@ export const EMPTY_PERMISSIONS: AppPermissions = {
   productsStockPurchase: false,
   export: false,
   admin: false,
+  financialOverview: false,
+  financialReceivable: false,
+  financialPayable: false,
+  financialCashFlow: false,
+  financialDelinquency: false,
+  financialSuppliers: false,
 };
 
 export const FULL_ADMIN_PERMISSIONS: AppPermissions = {
@@ -18,6 +24,23 @@ export const FULL_ADMIN_PERMISSIONS: AppPermissions = {
   productsStockPurchase: true,
   export: true,
   admin: true,
+  // Permissões financeiras no ControPlan dependem exclusivamente de Menu.dbo.Menu / GrupoMenu
+  financialOverview: false,
+  financialReceivable: false,
+  financialPayable: false,
+  financialCashFlow: false,
+  financialDelinquency: false,
+  financialSuppliers: false,
+};
+
+export const DEMO_ADMIN_PERMISSIONS: AppPermissions = {
+  ...FULL_ADMIN_PERMISSIONS,
+  financialOverview: true,
+  financialReceivable: true,
+  financialPayable: true,
+  financialCashFlow: true,
+  financialDelinquency: true,
+  financialSuppliers: true,
 };
 
 export const GESTOR_PERMISSIONS: AppPermissions = {
@@ -28,6 +51,12 @@ export const GESTOR_PERMISSIONS: AppPermissions = {
   productsStockPurchase: true,
   export: true,
   admin: false,
+  financialOverview: false,
+  financialReceivable: false,
+  financialPayable: false,
+  financialCashFlow: false,
+  financialDelinquency: false,
+  financialSuppliers: false,
 };
 
 export const CONSULTA_PERMISSIONS: AppPermissions = {
@@ -38,11 +67,23 @@ export const CONSULTA_PERMISSIONS: AppPermissions = {
   productsStockPurchase: true,
   export: true,
   admin: false,
+  financialOverview: false,
+  financialReceivable: false,
+  financialPayable: false,
+  financialCashFlow: false,
+  financialDelinquency: false,
+  financialSuppliers: false,
 };
 
 export interface ControplanGroupInput {
   grupoId: number;
   nome: string;
+}
+
+export interface ControplanFinancialMenuInput {
+  menuId: number;
+  acao: string;
+  caption?: string;
 }
 
 interface GroupRule {
@@ -70,42 +111,31 @@ const GROUP_RULES_BY_ID: Record<number, GroupRule> = {
     // Compras
     role: 'gestor',
     permissions: {
-      overview: false,
-      dashboard: false,
-      orders: false,
+      ...EMPTY_PERMISSIONS,
       productsSales: true,
       productsStockPurchase: true,
       export: true,
-      admin: false,
     },
   },
   121: {
     // Logistica
     role: 'gestor',
     permissions: {
-      overview: false,
-      dashboard: false,
+      ...EMPTY_PERMISSIONS,
       orders: true,
-      productsSales: false,
       productsStockPurchase: true,
       export: true,
-      admin: false,
     },
   },
   119: {
-    // Cnt_Pagar (somente consulta de ranking/visão de clientes)
+    // Cnt_Pagar (comercial: somente visão geral de clientes; financeiro: via Menu Financeiro)
     role: 'consulta',
     permissions: {
+      ...EMPTY_PERMISSIONS,
       overview: true,
-      dashboard: false,
-      orders: false,
-      productsSales: false,
-      productsStockPurchase: false,
-      export: false,
-      admin: false,
     },
   },
-  122: BLOCKED_RULE, // Cnt_Receber
+  122: BLOCKED_RULE, // Cnt_Receber (comercial bloqueado; financeiro CR/inadimplência via Menu Financeiro)
   117: BLOCKED_RULE, // Caixa
   124: BLOCKED_RULE, // NFCE
   128: BLOCKED_RULE, // Fechar_Inv (grupo auxiliar)
@@ -132,7 +162,70 @@ function roleRank(role: UserRole): number {
   return 1;
 }
 
-export function resolveControplanAccess(groups: ControplanGroupInput[]): {
+export function resolveControplanFinancialPermissions(
+  visibleMenus: ControplanFinancialMenuInput[] = [],
+): Pick<
+  AppPermissions,
+  | 'financialOverview'
+  | 'financialReceivable'
+  | 'financialPayable'
+  | 'financialCashFlow'
+  | 'financialDelinquency'
+  | 'financialSuppliers'
+> {
+  const acoes = new Set<string>();
+  const menuIds = new Set<number>();
+
+  for (const item of visibleMenus) {
+    if (Number.isInteger(item.menuId) && item.menuId > 0) {
+      menuIds.add(item.menuId);
+    }
+    const normalizedAction = (item.acao || '').split(',')[0].trim().toLowerCase();
+    if (normalizedAction) {
+      acoes.add(normalizedAction);
+    }
+  }
+
+  const has = (id: number, ...actions: string[]): boolean =>
+    menuIds.has(id) || actions.some((a) => acoes.has(a));
+
+  const financialCashFlow = has(5784, 'finfluxodecaixa');
+  const financialOverview =
+    has(16631, 'finposicaofinanceira') ||
+    has(16690, 'finextratodia') ||
+    financialCashFlow;
+  const financialReceivable =
+    has(5760, 'recagenda') ||
+    has(6146, 'relcontasrec') ||
+    has(5761, 'reccliente') ||
+    has(16598, 'recfinanceiro');
+  const financialPayable =
+    has(5765, 'pagagenda') ||
+    has(16542, 'relcontaspag') ||
+    has(5766, 'pagfornecedor');
+  const financialDelinquency =
+    has(16543, 'reltitulosvenc') ||
+    has(5760, 'recagenda') ||
+    has(5761, 'reccliente');
+  const financialSuppliers =
+    has(5766, 'pagfornecedor') ||
+    has(16542, 'relcontaspag') ||
+    has(5765, 'pagagenda');
+
+  return {
+    financialOverview,
+    financialReceivable,
+    financialPayable,
+    financialCashFlow,
+    financialDelinquency,
+    financialSuppliers,
+  };
+}
+
+export function resolveControplanAccess(
+  groups: ControplanGroupInput[],
+  visibleFinancialMenus: ControplanFinancialMenuInput[] = [],
+): {
   role: UserRole;
   permissions: AppPermissions;
   hasWebAccess: boolean;
@@ -167,6 +260,15 @@ export function resolveControplanAccess(groups: ControplanGroupInput[]): {
     });
   }
 
+  // Permissões financeiras derivam exclusivamente do Menu Financeiro autorizado no ControPlan
+  const financialPerms = resolveControplanFinancialPermissions(visibleFinancialMenus);
+  merged.financialOverview = financialPerms.financialOverview;
+  merged.financialReceivable = financialPerms.financialReceivable;
+  merged.financialPayable = financialPerms.financialPayable;
+  merged.financialCashFlow = financialPerms.financialCashFlow;
+  merged.financialDelinquency = financialPerms.financialDelinquency;
+  merged.financialSuppliers = financialPerms.financialSuppliers;
+
   const hasWebAccess = (Object.keys(merged) as PermissionKey[]).some((k) => merged[k]);
 
   return {
@@ -186,9 +288,20 @@ export function getRoleFallbackPermissions(role: UserRole): AppPermissions {
 export function getEffectivePermissions(user: AuthUser | null | undefined): AppPermissions {
   if (!user) return { ...EMPTY_PERMISSIONS };
   if (user.permissions) {
-    return { ...user.permissions };
+    return { ...EMPTY_PERMISSIONS, ...user.permissions };
   }
   return getRoleFallbackPermissions(user.role);
+}
+
+export function hasAnyFinancialPermission(permissions: AppPermissions): boolean {
+  return (
+    permissions.financialOverview ||
+    permissions.financialReceivable ||
+    permissions.financialPayable ||
+    permissions.financialCashFlow ||
+    permissions.financialDelinquency ||
+    permissions.financialSuppliers
+  );
 }
 
 export function hasPermission(

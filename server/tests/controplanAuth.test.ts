@@ -21,7 +21,10 @@ import {
   requirePermission,
   verifySessionToken,
 } from '../middleware/auth.ts';
-import { resolveControplanAccess } from '../../src/utils/permissions.ts';
+import {
+  resolveControplanAccess,
+  type ControplanFinancialMenuInput,
+} from '../../src/utils/permissions.ts';
 
 function buildSqlCharBuffer(encrypted: Buffer, charLen: number): Buffer {
   const buf = Buffer.alloc(charLen, 0x20);
@@ -32,9 +35,11 @@ function buildSqlCharBuffer(encrypted: Buffer, charLen: number): Buffer {
 function makeFakeGateway(config: {
   users: Array<{ id: number; nome: string; senha: string }>;
   groupsByUserId: Record<number, Array<{ grupoId: number; nome: string }>>;
+  financialMenusByGroupId?: Record<number, ControplanFinancialMenuInput[]>;
   vendedores?: Record<string, { vendedorId: number; vendedorNome: string; inativa: boolean }>;
   failUsers?: boolean;
   failGroups?: boolean;
+  failFinancialMenus?: boolean;
 }): ControplanDataGateway {
   const rows: ControplanUsuarioRow[] = config.users.map((u) => ({
     UsuarioId: u.id,
@@ -50,6 +55,14 @@ function makeFakeGateway(config: {
     async fetchUserGroups(usuarioId: number) {
       if (config.failGroups) throw new Error('SELECT permission denied');
       return config.groupsByUserId[usuarioId] || [];
+    },
+    async fetchVisibleFinancialMenus(grupoIds: number[]) {
+      if (config.failFinancialMenus) return [];
+      const merged: ControplanFinancialMenuInput[] = [];
+      for (const gid of grupoIds) {
+        merged.push(...(config.financialMenusByGroupId?.[gid] || []));
+      }
+      return merged;
     },
     async fetchVendedorByLogin(normalizedLogin: string) {
       return config.vendedores?.[normalizedLogin] || null;
@@ -341,4 +354,180 @@ test('9. Indisponibilidade do SQL Server/Menu retorna BACKEND_UNAVAILABLE sem fa
 
   assert.equal(matchesControplanField(Buffer.from('485A4C4B', 'hex'), 'AAAA', 20), true);
   assert.equal(matchesControplanField(Buffer.from('485A4C4B', 'hex'), 'AAAB', 20), false);
+});
+
+test('10. Permissões financeiras derivam exclusivamente do Menu Financeiro (admin sem menu não acessa)', async () => {
+  // Administradores sem nenhum item de Menu Financeiro não ganham acesso financeiro
+  const adminSemMenu = resolveControplanAccess([{ grupoId: 1, nome: 'Administradores' }], []);
+  assert.equal(adminSemMenu.role, 'admin');
+  assert.equal(adminSemMenu.permissions.admin, true);
+  assert.equal(adminSemMenu.permissions.financialOverview, false);
+  assert.equal(adminSemMenu.permissions.financialReceivable, false);
+  assert.equal(adminSemMenu.permissions.financialPayable, false);
+  assert.equal(adminSemMenu.permissions.financialCashFlow, false);
+  assert.equal(adminSemMenu.permissions.financialDelinquency, false);
+  assert.equal(adminSemMenu.permissions.financialSuppliers, false);
+
+  // Grupo Financeiro (126) com todos os menus visíveis no ControPlan
+  const gw = makeFakeGateway({
+    users: [
+      { id: 30, nome: 'FIN', senha: '123' },
+      { id: 31, nome: 'PAG', senha: '123' },
+      { id: 32, nome: 'REC', senha: '123' },
+    ],
+    groupsByUserId: {
+      30: [{ grupoId: 126, nome: 'Financeiro' }],
+      31: [{ grupoId: 119, nome: 'Cnt_Pagar' }],
+      32: [{ grupoId: 122, nome: 'Cnt_Receber' }],
+    },
+    financialMenusByGroupId: {
+      126: [
+        { menuId: 5784, acao: 'finfluxodecaixa' },
+        { menuId: 16631, acao: 'finposicaofinanceira' },
+        { menuId: 5760, acao: 'recagenda' },
+        { menuId: 5765, acao: 'pagagenda' },
+        { menuId: 5766, acao: 'pagfornecedor' },
+        { menuId: 16543, acao: 'reltitulosvenc' },
+      ],
+      119: [
+        { menuId: 16631, acao: 'finposicaofinanceira' },
+        { menuId: 16690, acao: 'finextratodia' },
+        { menuId: 5765, acao: 'pagagenda' },
+        { menuId: 5766, acao: 'pagfornecedor' },
+        { menuId: 16542, acao: 'relcontaspag' },
+      ],
+      122: [
+        { menuId: 5760, acao: 'recagenda' },
+        { menuId: 5761, acao: 'reccliente' },
+        { menuId: 6146, acao: 'relcontasrec' },
+        { menuId: 16543, acao: 'reltitulosvenc' },
+      ],
+    },
+  });
+
+  const finAuth = await authenticateWithControplan('FIN', '123', gw);
+  assert.equal(finAuth.ok, true);
+  if (finAuth.ok) {
+    assert.equal(finAuth.user.permissions?.financialOverview, true);
+    assert.equal(finAuth.user.permissions?.financialReceivable, true);
+    assert.equal(finAuth.user.permissions?.financialPayable, true);
+    assert.equal(finAuth.user.permissions?.financialCashFlow, true);
+    assert.equal(finAuth.user.permissions?.financialDelinquency, true);
+    assert.equal(finAuth.user.permissions?.financialSuppliers, true);
+  }
+
+  // Cnt_Pagar (119): vê Visão Geral, Contas a Pagar e Fornecedores; bloqueado em Fluxo de Caixa, CR e Inadimplência
+  const pagAuth = await authenticateWithControplan('PAG', '123', gw);
+  assert.equal(pagAuth.ok, true);
+  if (pagAuth.ok) {
+    assert.equal(pagAuth.user.permissions?.overview, true);
+    assert.equal(pagAuth.user.permissions?.financialOverview, true);
+    assert.equal(pagAuth.user.permissions?.financialPayable, true);
+    assert.equal(pagAuth.user.permissions?.financialSuppliers, true);
+    assert.equal(pagAuth.user.permissions?.financialCashFlow, false);
+    assert.equal(pagAuth.user.permissions?.financialReceivable, false);
+    assert.equal(pagAuth.user.permissions?.financialDelinquency, false);
+  }
+
+  // Cnt_Receber (122): acessa somente CR e Inadimplência no Financeiro; comercial continua bloqueado
+  const recAuth = await authenticateWithControplan('REC', '123', gw);
+  assert.equal(recAuth.ok, true);
+  if (recAuth.ok) {
+    assert.equal(recAuth.user.permissions?.overview, false);
+    assert.equal(recAuth.user.permissions?.orders, false);
+    assert.equal(recAuth.user.permissions?.financialOverview, false);
+    assert.equal(recAuth.user.permissions?.financialReceivable, true);
+    assert.equal(recAuth.user.permissions?.financialDelinquency, true);
+    assert.equal(recAuth.user.permissions?.financialPayable, false);
+    assert.equal(recAuth.user.permissions?.financialCashFlow, false);
+    assert.equal(recAuth.user.permissions?.financialSuppliers, false);
+  }
+});
+
+test('11. Falha na leitura de Menu Financeiro mantém login comercial e fecha rotas financeiras no HTTP', async () => {
+  const gwFallback = makeFakeGateway({
+    users: [{ id: 40, nome: 'VENDEDOR', senha: '123' }],
+    groupsByUserId: { 40: [{ grupoId: 118, nome: 'Comercial' }] },
+    failFinancialMenus: true,
+  });
+
+  const res = await authenticateWithControplan('VENDEDOR', '123', gwFallback);
+  assert.equal(res.ok, true);
+  if (res.ok) {
+    assert.equal(res.user.permissions?.orders, true);
+    assert.equal(res.user.permissions?.financialOverview, false);
+    assert.equal(res.user.permissions?.financialCashFlow, false);
+  }
+
+  const app = express();
+  app.get('/api/financial/overview', requireAuth, requirePermission('financialOverview'), (_req, res2) =>
+    res2.json({ ok: true }),
+  );
+  app.get('/api/financial/cash-flow', requireAuth, requirePermission('financialCashFlow'), (_req, res2) =>
+    res2.json({ ok: true }),
+  );
+  app.get('/api/financial/receivables', requireAuth, requirePermission('financialReceivable'), (_req, res2) =>
+    res2.json({ ok: true }),
+  );
+
+  const server = http.createServer(app);
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+  const addr = server.address();
+  const port = typeof addr === 'object' && addr ? addr.port : 0;
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  try {
+    // Admin sem Menu Financeiro recebe 403 nas rotas financeiras
+    const adminNoFin = resolveControplanAccess([{ grupoId: 1, nome: 'Administradores' }], []);
+    const adminToken = issueSessionToken({
+      id: 'cp-admin-nofin',
+      username: 'ADMIN',
+      name: 'ADMIN',
+      email: '',
+      role: adminNoFin.role,
+      active: true,
+      createdAt: '',
+      authSource: 'controplan',
+      groups: adminNoFin.groupNames,
+      permissions: adminNoFin.permissions,
+    }).token;
+
+    assert.equal(
+      (await fetch(`${baseUrl}/api/financial/overview`, { headers: { Authorization: `Bearer ${adminToken}` } })).status,
+      403,
+    );
+    assert.equal(
+      (await fetch(`${baseUrl}/api/financial/cash-flow`, { headers: { Authorization: `Bearer ${adminToken}` } })).status,
+      403,
+    );
+
+    // Usuário com CR apenas recebe 200 em receivables e 403 em cash-flow
+    const recOnly = resolveControplanAccess([{ grupoId: 122, nome: 'Cnt_Receber' }], [
+      { menuId: 5760, acao: 'recagenda' },
+      { menuId: 16543, acao: 'reltitulosvenc' },
+    ]);
+    const recToken = issueSessionToken({
+      id: 'cp-rec',
+      username: 'REC',
+      name: 'REC',
+      email: '',
+      role: recOnly.role,
+      active: true,
+      createdAt: '',
+      authSource: 'controplan',
+      groups: recOnly.groupNames,
+      permissions: recOnly.permissions,
+    }).token;
+
+    assert.equal(
+      (await fetch(`${baseUrl}/api/financial/receivables`, { headers: { Authorization: `Bearer ${recToken}` } })).status,
+      200,
+    );
+    assert.equal(
+      (await fetch(`${baseUrl}/api/financial/cash-flow`, { headers: { Authorization: `Bearer ${recToken}` } })).status,
+      403,
+    );
+  } finally {
+    server.close();
+  }
 });

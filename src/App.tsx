@@ -4,6 +4,7 @@ import { type ActivePage, ErpShell } from './components/layout/ErpShell';
 import { DashboardPage } from './pages/DashboardPage';
 import { OrdersPage } from './pages/OrdersPage';
 import { OverviewPage } from './pages/OverviewPage';
+import { ProductsPage } from './pages/ProductsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { apiClient, setAuthToken } from './services/apiClient';
 import type {
@@ -172,6 +173,16 @@ export default function App() {
           settings={settings}
           initialPresetFilter={presetOrdersFilter}
           onConsumePresetFilter={() => setPresetOrdersFilter(null)}
+        />
+      )}
+
+      {activePage === 'products' && (
+        <ProductsPage
+          catalogs={catalogs}
+          defaultBillingStatuses={defaultBillingStatuses}
+          isAdmin={user.role === 'admin'}
+          timezone={settings?.timezone || 'America/Sao_Paulo'}
+          onSaveDefaultBillingStatuses={handleSaveDefaultBillingStatuses}
         />
       )}
 

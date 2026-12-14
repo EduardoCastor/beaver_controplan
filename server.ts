@@ -10,6 +10,7 @@ import { authRouter } from './server/routes/authRoutes.ts';
 import { dashboardRouter } from './server/routes/dashboardRoutes.ts';
 import { exportRouter } from './server/routes/exportRoutes.ts';
 import { orderRouter } from './server/routes/orderRoutes.ts';
+import { productRouter } from './server/routes/productRoutes.ts';
 
 async function startServer() {
   const app = express();
@@ -47,6 +48,7 @@ async function startServer() {
   app.use('/api', orderRouter);
   app.use('/api/dashboard', dashboardRouter);
   app.use('/api/analytics', analyticsRouter);
+  app.use('/api/products', productRouter);
   app.use('/api/export', exportRouter);
   app.use('/api/admin', adminRouter);
 

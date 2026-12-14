@@ -8,6 +8,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  Package,
   Settings,
   ShoppingBag,
   Sun,
@@ -15,7 +16,7 @@ import {
 } from 'lucide-react';
 import type { AuthUser } from '../../types/erp';
 
-export type ActivePage = 'overview' | 'dashboard' | 'orders' | 'settings';
+export type ActivePage = 'overview' | 'dashboard' | 'orders' | 'products' | 'settings';
 
 interface ErpShellProps {
   appName: string;
@@ -34,6 +35,7 @@ const PAGE_TITLES: Record<ActivePage, string> = {
   overview: 'Visão Geral',
   dashboard: 'Dashboard de Vendas',
   orders: 'Pedidos de Venda',
+  products: 'Produtos',
   settings: 'Administração',
 };
 
@@ -56,6 +58,7 @@ export function ErpShell({
     { id: 'overview', label: 'Visão Geral', icon: LayoutDashboard },
     { id: 'dashboard', label: 'Dashboard de Vendas', icon: BarChart3 },
     { id: 'orders', label: 'Pedidos de Venda', icon: ShoppingBag },
+    { id: 'products', label: 'Produtos', icon: Package },
     { id: 'settings', label: 'Administração', icon: Settings },
   ];
 

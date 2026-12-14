@@ -15,6 +15,7 @@ import type {
   OrderFilters,
 } from './types/erp';
 import { getDateInputValue } from './utils/formatters';
+import { getEffectivePermissions, getFirstAllowedPage } from './utils/permissions';
 
 function createInitialAnalyticsFilters(): AnalyticsFilters {
   return {
@@ -32,6 +33,7 @@ function createInitialAnalyticsFilters(): AnalyticsFilters {
 export default function App() {
   const [booting, setBooting] = useState(true);
   const [setupRequired, setSetupRequired] = useState(false);
+  const [controplanEnabled, setControplanEnabled] = useState(false);
   const [appName, setAppName] = useState('Central de Pedidos — Alternativa & OPD');
   const [user, setUser] = useState<AuthUser | null>(null);
 
@@ -53,6 +55,7 @@ export default function App() {
       try {
         const status = await apiClient.getAuthStatus();
         setSetupRequired(status.setupRequired);
+        setControplanEnabled(Boolean(status.controplanEnabled));
         setAppName(status.appName);
       } catch {
         // fallback mantém valores padrão
@@ -77,8 +80,10 @@ export default function App() {
   }
 
   function handleAuthenticated(loggedUser: AuthUser) {
+    const perms = getEffectivePermissions(loggedUser);
     setUser(loggedUser);
     setSetupRequired(false);
+    setActivePage(getFirstAllowedPage(perms));
     void loadWorkspaceData();
   }
 
@@ -90,13 +95,25 @@ export default function App() {
     setActivePage('overview');
   }
 
+  const permissions = getEffectivePermissions(user);
+
+  function handleNavigate(page: ActivePage) {
+    if (page === 'overview' && !permissions.overview) return;
+    if (page === 'dashboard' && !permissions.dashboard) return;
+    if (page === 'orders' && !permissions.orders) return;
+    if (page === 'products' && !permissions.productsSales && !permissions.productsStockPurchase) return;
+    if (page === 'settings' && !permissions.admin) return;
+    setActivePage(page);
+  }
+
   function handleOpenOrdersWithFilter(filters: Partial<OrderFilters>) {
+    if (!permissions.orders) return;
     setPresetOrdersFilter(filters);
     setActivePage('orders');
   }
 
   async function handleSaveDefaultBillingStatuses(codes: string[]) {
-    if (!user || user.role !== 'admin') return;
+    if (!user || !permissions.admin) return;
     const res = await apiClient.updateSettings({ billingStatusCodesLoja1: codes });
     setSettings(res.settings);
   }
@@ -122,6 +139,7 @@ export default function App() {
     return (
       <LoginScreen
         setupRequired={setupRequired}
+        controplanEnabled={controplanEnabled}
         appName={appName}
         onAuthenticated={handleAuthenticated}
       />
@@ -132,7 +150,7 @@ export default function App() {
     <ErpShell
       appName={settings?.appName || appName}
       activePage={activePage}
-      onNavigate={setActivePage}
+      onNavigate={handleNavigate}
       user={user}
       onLogout={handleLogout}
       dataSourceMode={catalogs?.dataSourceMode || 'demo'}
@@ -140,12 +158,13 @@ export default function App() {
       darkMode={darkMode}
       onToggleDarkMode={() => setDarkMode((v) => !v)}
     >
-      {activePage === 'overview' && (
+      {activePage === 'overview' && permissions.overview && (
         <OverviewPage
           filters={analyticsFilters}
           catalogs={catalogs}
           defaultBillingStatuses={defaultBillingStatuses}
-          isAdmin={user.role === 'admin'}
+          isAdmin={permissions.admin}
+          canOpenOrders={permissions.orders}
           timezone={settings?.timezone || 'America/Sao_Paulo'}
           onFiltersChange={setAnalyticsFilters}
           onResetFilters={handleResetAnalyticsFilters}
@@ -154,12 +173,12 @@ export default function App() {
         />
       )}
 
-      {activePage === 'dashboard' && (
+      {activePage === 'dashboard' && permissions.dashboard && (
         <DashboardPage
           filters={analyticsFilters}
           catalogs={catalogs}
           defaultBillingStatuses={defaultBillingStatuses}
-          isAdmin={user.role === 'admin'}
+          isAdmin={permissions.admin}
           onFiltersChange={setAnalyticsFilters}
           onResetFilters={handleResetAnalyticsFilters}
           onSaveDefaultBillingStatuses={handleSaveDefaultBillingStatuses}
@@ -167,30 +186,34 @@ export default function App() {
         />
       )}
 
-      {activePage === 'orders' && (
+      {activePage === 'orders' && permissions.orders && (
         <OrdersPage
           catalogs={catalogs}
           settings={settings}
+          canExport={permissions.export}
           initialPresetFilter={presetOrdersFilter}
           onConsumePresetFilter={() => setPresetOrdersFilter(null)}
         />
       )}
 
-      {activePage === 'products' && (
+      {activePage === 'products' && (permissions.productsSales || permissions.productsStockPurchase) && (
         <ProductsPage
           catalogs={catalogs}
           defaultBillingStatuses={defaultBillingStatuses}
-          isAdmin={user.role === 'admin'}
+          isAdmin={permissions.admin}
+          canViewSales={permissions.productsSales}
+          canViewStockPurchase={permissions.productsStockPurchase}
           timezone={settings?.timezone || 'America/Sao_Paulo'}
           onSaveDefaultBillingStatuses={handleSaveDefaultBillingStatuses}
         />
       )}
 
-      {activePage === 'settings' && settings && (
+      {activePage === 'settings' && permissions.admin && settings && (
         <SettingsPage
           user={user}
           settings={settings}
           catalogs={catalogs}
+          controplanEnabled={controplanEnabled}
           onSettingsUpdated={(next) => {
             setSettings(next);
             setAppName(next.appName);

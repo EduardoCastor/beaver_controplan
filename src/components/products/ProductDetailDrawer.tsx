@@ -35,6 +35,8 @@ import { OrderDetailDrawer } from '../orders/OrderDetailDrawer';
 interface ProductDetailDrawerProps {
   produtoId: number | null;
   initialTab: ProductAreaTab;
+  canViewSales?: boolean;
+  canViewStockPurchase?: boolean;
   billingStatuses?: string[];
   timezone: string;
   onClose: () => void;
@@ -66,10 +68,15 @@ const VALIDITY_STATUS_STYLE: Record<ExpirationStatusCategory, string> = {
 export function ProductDetailDrawer({
   produtoId,
   initialTab,
+  canViewSales = true,
+  canViewStockPurchase = true,
   billingStatuses,
   timezone,
   onClose,
 }: ProductDetailDrawerProps) {
+  const visibleTabs = DRAWER_TABS.filter((tab) =>
+    tab.id === 'sales' ? canViewSales : canViewStockPurchase,
+  );
   const [activeTab, setActiveTab] = useState<ProductAreaTab>(initialTab);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -217,7 +224,7 @@ export function ProductDetailDrawer({
 
           {/* Navegação por área */}
           <div className="px-6 border-b border-slate-200 dark:border-slate-800 flex items-center gap-1 overflow-x-auto shrink-0">
-            {DRAWER_TABS.map((tab) => {
+            {visibleTabs.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
               return (

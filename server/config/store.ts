@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { envConfig } from './env.ts';
 import type { AppSettings, AuthUser, SituacaoCategoria, UserRole } from '../../src/types/erp.ts';
+import { FULL_ADMIN_PERMISSIONS, getRoleFallbackPermissions } from '../../src/utils/permissions.ts';
 
 interface StoredUserRecord {
   id: string;
@@ -154,26 +155,38 @@ export function claimInitialAdmin(username: string, name: string, password: stri
   return toPublicUser(record);
 }
 
+export function authenticateEmergencyEnvAdmin(username: string, password: string): AuthUser | null {
+  const cleanUser = username.trim().toLowerCase();
+  if (!cleanUser || !password) return null;
+  if (envConfig.adminPassword.length === 0 || cleanUser !== envConfig.adminUsername.toLowerCase()) {
+    return null;
+  }
+  const a = Buffer.from(password, 'utf8');
+  const b = Buffer.from(envConfig.adminPassword, 'utf8');
+  if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
+    return {
+      id: 'env-admin',
+      username: envConfig.adminUsername,
+      name: 'Administrador Principal',
+      email: '',
+      role: 'admin',
+      active: true,
+      createdAt: new Date().toISOString(),
+      authSource: 'local_emergency',
+      groups: ['Administração de Contingência'],
+      permissions: { ...FULL_ADMIN_PERMISSIONS },
+    };
+  }
+  return null;
+}
+
 export function authenticateUser(username: string, password: string): AuthUser | null {
   const cleanUser = username.trim().toLowerCase();
   if (!cleanUser || !password) return null;
 
   // Variável de ambiente ADMIN_PASSWORD sempre prevalece para o admin principal
   if (envConfig.adminPassword.length > 0 && cleanUser === envConfig.adminUsername.toLowerCase()) {
-    const a = Buffer.from(password, 'utf8');
-    const b = Buffer.from(envConfig.adminPassword, 'utf8');
-    if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
-      return {
-        id: 'env-admin',
-        username: envConfig.adminUsername,
-        name: 'Administrador Principal',
-        email: '',
-        role: 'admin',
-        active: true,
-        createdAt: new Date().toISOString(),
-      };
-    }
-    return null;
+    return authenticateEmergencyEnvAdmin(username, password);
   }
 
   const state = readState();
@@ -196,6 +209,9 @@ export function listUsers(): AuthUser[] {
       role: 'admin',
       active: true,
       createdAt: new Date().toISOString(),
+      authSource: 'local_emergency',
+      groups: ['Administração de Contingência'],
+      permissions: { ...FULL_ADMIN_PERMISSIONS },
     });
   }
   return list;
@@ -329,5 +345,8 @@ function toPublicUser(u: StoredUserRecord): AuthUser {
     role: u.role,
     active: u.active,
     createdAt: u.createdAt,
+    authSource: 'local_demo',
+    groups: [u.role === 'admin' ? 'Administrador Local' : u.role === 'gestor' ? 'Gestor Local' : 'Consulta Local'],
+    permissions: getRoleFallbackPermissions(u.role),
   };
 }

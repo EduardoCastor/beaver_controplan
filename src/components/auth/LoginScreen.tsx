@@ -5,11 +5,17 @@ import type { AuthUser } from '../../types/erp';
 
 interface LoginScreenProps {
   setupRequired: boolean;
+  controplanEnabled: boolean;
   appName: string;
   onAuthenticated: (user: AuthUser) => void;
 }
 
-export function LoginScreen({ setupRequired, appName, onAuthenticated }: LoginScreenProps) {
+export function LoginScreen({
+  setupRequired,
+  controplanEnabled,
+  appName,
+  onAuthenticated,
+}: LoginScreenProps) {
   const [isSetupMode, setIsSetupMode] = useState(setupRequired);
   const [username, setUsername] = useState(setupRequired ? 'admin' : '');
   const [name, setName] = useState(setupRequired ? 'Administrador' : '');
@@ -68,12 +74,18 @@ export function LoginScreen({ setupRequired, appName, onAuthenticated }: LoginSc
 
         <div className="mb-5 pb-4 border-b border-slate-100 dark:border-slate-800">
           <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            {isSetupMode ? 'Configuração Inicial do Administrador' : 'Acesso ao Sistema'}
+            {isSetupMode
+              ? 'Configuração Inicial do Administrador'
+              : controplanEnabled
+                ? 'Acesso com Usuário ControPlan'
+                : 'Acesso ao Sistema'}
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
             {isSetupMode
               ? 'Nenhuma senha administrativa foi definida nas variáveis de ambiente. Cadastre o administrador inicial para liberar o acesso.'
-              : 'Informe seu usuário e senha autorizados para consultar pedidos e indicadores.'}
+              : controplanEnabled
+                ? 'Entre utilizando o mesmo nome de usuário e senha cadastrados no ControPlan da empresa.'
+                : 'Informe seu usuário e senha autorizados para consultar pedidos e indicadores.'}
           </p>
         </div>
 
@@ -120,7 +132,7 @@ export function LoginScreen({ setupRequired, appName, onAuthenticated }: LoginSc
               autoComplete="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="ex.: admin"
+              placeholder={controplanEnabled ? 'Seu usuário do ControPlan' : 'ex.: admin'}
               className="w-full h-10 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
             />
           </div>

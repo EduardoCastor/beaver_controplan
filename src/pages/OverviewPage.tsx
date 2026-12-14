@@ -40,6 +40,7 @@ interface OverviewPageProps {
   catalogs: CatalogosMeta | null;
   defaultBillingStatuses: string[];
   isAdmin: boolean;
+  canOpenOrders?: boolean;
   timezone: string;
   onFiltersChange: (next: AnalyticsFilters) => void;
   onResetFilters: () => void;
@@ -118,6 +119,7 @@ export function OverviewPage({
   catalogs,
   defaultBillingStatuses,
   isAdmin,
+  canOpenOrders = true,
   timezone,
   onFiltersChange,
   onResetFilters,
@@ -308,23 +310,25 @@ export function OverviewPage({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() =>
-            onOpenOrdersWithFilter({
-              dataInicio: filters.dataInicio,
-              dataFim: filters.dataFim,
-              lojaId: filters.lojaId,
-              vendedorId: filters.vendedorId,
-              situacao: filters.situacao,
-              statusId: filters.statusId,
-            })
-          }
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline cursor-pointer whitespace-nowrap"
-        >
-          <span>Explorar pedidos deste período</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
+        {canOpenOrders && (
+          <button
+            type="button"
+            onClick={() =>
+              onOpenOrdersWithFilter({
+                dataInicio: filters.dataInicio,
+                dataFim: filters.dataFim,
+                lojaId: filters.lojaId,
+                vendedorId: filters.vendedorId,
+                situacao: filters.situacao,
+                statusId: filters.statusId,
+              })
+            }
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline cursor-pointer whitespace-nowrap"
+          >
+            <span>Explorar pedidos deste período</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        )}
       </div>
 
       <GlobalAnalyticsFilters

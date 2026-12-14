@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CalendarClock, ShoppingCart, TrendingUp, Warehouse } from 'lucide-react';
 import { ProductDetailDrawer } from '../components/products/ProductDetailDrawer';
 import { ProductPurchasesTab } from '../components/products/ProductPurchasesTab';
@@ -12,6 +12,8 @@ interface ProductsPageProps {
   catalogs: CatalogosMeta | null;
   defaultBillingStatuses: string[];
   isAdmin: boolean;
+  canViewSales?: boolean;
+  canViewStockPurchase?: boolean;
   timezone: string;
   onSaveDefaultBillingStatuses: (codes: string[]) => Promise<void>;
 }
@@ -52,20 +54,40 @@ export function ProductsPage({
   catalogs,
   defaultBillingStatuses,
   isAdmin,
+  canViewSales = true,
+  canViewStockPurchase = true,
   timezone,
   onSaveDefaultBillingStatuses,
 }: ProductsPageProps) {
-  const [activeTab, setActiveTab] = useState<ProductAreaTab>('purchases');
+  const allowedTabs = AREA_TABS.filter((tab) =>
+    tab.id === 'sales' ? canViewSales : canViewStockPurchase,
+  );
+  const defaultTab: ProductAreaTab = allowedTabs[0]?.id || 'purchases';
+  const [activeTab, setActiveTab] = useState<ProductAreaTab>(defaultTab);
   const [selectedProduct, setSelectedProduct] = useState<{
     produtoId: number;
     tab: ProductAreaTab;
   } | null>(null);
 
+  useEffect(() => {
+    if (!allowedTabs.some((t) => t.id === activeTab) && allowedTabs[0]) {
+      setActiveTab(allowedTabs[0].id);
+    }
+  }, [activeTab, canViewSales, canViewStockPurchase]);
+
   return (
     <div className="space-y-4">
-      {/* Navegação das 4 áreas de gestão de produtos */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-1.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5">
-        {AREA_TABS.map((tab) => {
+      {/* Navegação das áreas de gestão de produtos permitidas */}
+      <div
+        className={`bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-1.5 grid grid-cols-1 sm:grid-cols-2 ${
+          allowedTabs.length <= 1
+            ? 'lg:grid-cols-1'
+            : allowedTabs.length === 3
+              ? 'lg:grid-cols-3'
+              : 'lg:grid-cols-4'
+        } gap-1.5`}
+      >
+        {allowedTabs.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
           return (
@@ -95,14 +117,14 @@ export function ProductsPage({
         })}
       </div>
 
-      {activeTab === 'purchases' && (
+      {activeTab === 'purchases' && canViewStockPurchase && (
         <ProductPurchasesTab
           timezone={timezone}
           onSelectProduct={(produtoId) => setSelectedProduct({ produtoId, tab: 'purchases' })}
         />
       )}
 
-      {activeTab === 'sales' && (
+      {activeTab === 'sales' && canViewSales && (
         <ProductSalesTab
           catalogs={catalogs}
           defaultBillingStatuses={defaultBillingStatuses}
@@ -113,14 +135,14 @@ export function ProductsPage({
         />
       )}
 
-      {activeTab === 'stock' && (
+      {activeTab === 'stock' && canViewStockPurchase && (
         <ProductStockTab
           timezone={timezone}
           onSelectProduct={(produtoId) => setSelectedProduct({ produtoId, tab: 'stock' })}
         />
       )}
 
-      {activeTab === 'validity' && (
+      {activeTab === 'validity' && canViewStockPurchase && (
         <ProductValidityTab
           timezone={timezone}
           onSelectProduct={(produtoId) => setSelectedProduct({ produtoId, tab: 'validity' })}
@@ -131,6 +153,8 @@ export function ProductsPage({
         <ProductDetailDrawer
           produtoId={selectedProduct.produtoId}
           initialTab={selectedProduct.tab}
+          canViewSales={canViewSales}
+          canViewStockPurchase={canViewStockPurchase}
           billingStatuses={defaultBillingStatuses}
           timezone={timezone}
           onClose={() => setSelectedProduct(null)}

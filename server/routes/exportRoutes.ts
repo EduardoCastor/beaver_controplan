@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/auth.ts';
+import { requireAuth, requirePermission } from '../middleware/auth.ts';
 import { HttpError } from '../middleware/errorHandler.ts';
 import {
   type ExportFormat,
@@ -14,7 +14,7 @@ export const exportRouter = Router();
 
 exportRouter.use(requireAuth);
 
-exportRouter.get('/', async (req, res, next) => {
+exportRouter.get('/', requirePermission('export'), async (req, res, next) => {
   try {
     const formatRaw = req.query.format;
     const scopeRaw = req.query.scope;

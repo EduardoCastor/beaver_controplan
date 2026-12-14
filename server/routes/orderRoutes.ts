@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/auth.ts';
+import { requireAuth, requirePermission } from '../middleware/auth.ts';
 import { HttpError } from '../middleware/errorHandler.ts';
 import { getCatalogsMeta, getOrderDetail, getOrdersPaged } from '../services/orderService.ts';
 import { parseOrderFilters } from '../utils/filterParser.ts';
@@ -18,7 +18,7 @@ orderRouter.get('/meta/catalogs', async (_req, res, next) => {
   }
 });
 
-orderRouter.get('/orders', async (req, res, next) => {
+orderRouter.get('/orders', requirePermission('orders'), async (req, res, next) => {
   try {
     const filters = parseOrderFilters(req);
     const result = await getOrdersPaged(filters);
@@ -28,7 +28,7 @@ orderRouter.get('/orders', async (req, res, next) => {
   }
 });
 
-orderRouter.get('/orders/:origem/:id', async (req, res, next) => {
+orderRouter.get('/orders/:origem/:id', requirePermission('orders'), async (req, res, next) => {
   try {
     const origemRaw = req.params.origem;
     if (origemRaw !== 'PRE_VENDA' && origemRaw !== 'NOTA_VENDA') {

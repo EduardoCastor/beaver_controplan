@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/auth.ts';
+import { requireAuth, requirePermission } from '../middleware/auth.ts';
 import { HttpError } from '../middleware/errorHandler.ts';
 import {
   getProductPurchaseHistoryService,
@@ -31,7 +31,7 @@ function parseProductIdParam(raw: string): number {
   return id;
 }
 
-productRouter.get('/purchases', async (req, res, next) => {
+productRouter.get('/purchases', requirePermission('productsStockPurchase'), async (req, res, next) => {
   try {
     const query = parseProductPurchaseQuery(req);
     const data = await getProductPurchasesService(query);
@@ -41,7 +41,7 @@ productRouter.get('/purchases', async (req, res, next) => {
   }
 });
 
-productRouter.get('/:produtoId/purchases', async (req, res, next) => {
+productRouter.get('/:produtoId/purchases', requirePermission('productsStockPurchase'), async (req, res, next) => {
   try {
     const produtoId = parseProductIdParam(req.params.produtoId);
     const data = await getProductPurchaseHistoryService(produtoId);
@@ -54,7 +54,7 @@ productRouter.get('/:produtoId/purchases', async (req, res, next) => {
   }
 });
 
-productRouter.get('/sales', async (req, res, next) => {
+productRouter.get('/sales', requirePermission('productsSales'), async (req, res, next) => {
   try {
     const query = parseProductSalesQuery(req);
     const data = await getProductSalesService(query);
@@ -64,7 +64,7 @@ productRouter.get('/sales', async (req, res, next) => {
   }
 });
 
-productRouter.get('/:produtoId/sales', async (req, res, next) => {
+productRouter.get('/:produtoId/sales', requirePermission('productsSales'), async (req, res, next) => {
   try {
     const produtoId = parseProductIdParam(req.params.produtoId);
     const { billingStatuses } = parseAnalyticsFilters(req);
@@ -78,7 +78,7 @@ productRouter.get('/:produtoId/sales', async (req, res, next) => {
   }
 });
 
-productRouter.get('/stock', async (req, res, next) => {
+productRouter.get('/stock', requirePermission('productsStockPurchase'), async (req, res, next) => {
   try {
     const query = parseProductStockQuery(req);
     const data = await getProductStockService(query);
@@ -88,7 +88,7 @@ productRouter.get('/stock', async (req, res, next) => {
   }
 });
 
-productRouter.get('/:produtoId/stock', async (req, res, next) => {
+productRouter.get('/:produtoId/stock', requirePermission('productsStockPurchase'), async (req, res, next) => {
   try {
     const produtoId = parseProductIdParam(req.params.produtoId);
     const data = await getProductStockDetailService(produtoId);
@@ -101,7 +101,7 @@ productRouter.get('/:produtoId/stock', async (req, res, next) => {
   }
 });
 
-productRouter.get('/validity', async (req, res, next) => {
+productRouter.get('/validity', requirePermission('productsStockPurchase'), async (req, res, next) => {
   try {
     const query = parseProductValidityQuery(req);
     const data = await getProductValidityService(query);
@@ -111,7 +111,7 @@ productRouter.get('/validity', async (req, res, next) => {
   }
 });
 
-productRouter.get('/:produtoId/validity', async (req, res, next) => {
+productRouter.get('/:produtoId/validity', requirePermission('productsStockPurchase'), async (req, res, next) => {
   try {
     const produtoId = parseProductIdParam(req.params.produtoId);
     const data = await getProductValidityDetailService(produtoId);

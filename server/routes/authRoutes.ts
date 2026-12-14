@@ -1,5 +1,7 @@
 import { Router } from 'express';
+import { isSqlServerConfigured } from '../config/env.ts';
 import {
+  authenticateEmergencyEnvAdmin,
   authenticateUser,
   claimInitialAdmin,
   getAppSettings,
@@ -14,19 +16,28 @@ import {
   requireAuth,
 } from '../middleware/auth.ts';
 import { HttpError } from '../middleware/errorHandler.ts';
+import { authenticateWithControplan } from '../services/controplanAuthService.ts';
 
 export const authRouter = Router();
 
 authRouter.get('/status', (_req, res) => {
   const settings = getAppSettings();
+  const controplanEnabled = isSqlServerConfigured();
   res.json({
-    setupRequired: isInitialSetupRequired(),
+    setupRequired: controplanEnabled ? false : isInitialSetupRequired(),
+    controplanEnabled,
     appName: settings.appName,
   });
 });
 
 authRouter.post('/setup', checkAuthRateLimit, (req, res, next) => {
   try {
+    if (isSqlServerConfigured()) {
+      throw new HttpError(
+        409,
+        'A autenticação integrada ao ControPlan está ativa. Utilize seu usuário e senha do ControPlan.',
+      );
+    }
     if (!isInitialSetupRequired()) {
       throw new HttpError(409, 'A configuração inicial do administrador já foi concluída.');
     }
@@ -54,25 +65,65 @@ authRouter.post('/setup', checkAuthRateLimit, (req, res, next) => {
   }
 });
 
-authRouter.post('/login', checkAuthRateLimit, (req, res, next) => {
+authRouter.post('/login', checkAuthRateLimit, async (req, res, next) => {
   try {
-    if (isInitialSetupRequired()) {
+    const controplanEnabled = isSqlServerConfigured();
+    if (!controplanEnabled && isInitialSetupRequired()) {
       throw new HttpError(409, 'Defina primeiro a senha do administrador inicial.');
     }
+
     const { username, password } = req.body as { username?: string; password?: string };
     if (!username || !password) {
       throw new HttpError(400, 'Informe usuário e senha.');
     }
 
-    const user = authenticateUser(username, password);
-    if (!user) {
+    // 1. Contingência local administrativa via variável de ambiente (ADMIN_PASSWORD)
+    const emergencyAdmin = authenticateEmergencyEnvAdmin(username, password);
+    if (emergencyAdmin) {
+      clearAuthAttempts(req);
+      const session = issueSessionToken(emergencyAdmin);
+      res.json({ user: emergencyAdmin, ...session });
+      return;
+    }
+
+    // 2. Autenticação oficial pelo ControPlan quando conectado ao SQL Server
+    if (controplanEnabled) {
+      const result = await authenticateWithControplan(username, password);
+      if (result.ok) {
+        clearAuthAttempts(req);
+        const session = issueSessionToken(result.user);
+        res.json({ user: result.user, ...session });
+        return;
+      }
+
+      if (result.reason === 'NO_WEB_PERMISSION') {
+        throw new HttpError(
+          403,
+          'Seu usuário no ControPlan não pertence a um grupo com permissão de acesso a este portal.',
+        );
+      }
+
+      if (result.reason === 'BACKEND_UNAVAILABLE') {
+        throw new HttpError(
+          503,
+          'Não foi possível validar o acesso no servidor do ControPlan no momento. Tente novamente em instantes.',
+        );
+      }
+
+      registerFailedAuthAttempt(req);
+      throw new HttpError(401, 'Usuário ou senha inválidos.');
+    }
+
+    // 3. Fallback exclusivo para Modo Demonstração (sem SQL Server configurado)
+    const demoUser = authenticateUser(username, password);
+    if (!demoUser) {
       registerFailedAuthAttempt(req);
       throw new HttpError(401, 'Usuário ou senha inválidos.');
     }
 
     clearAuthAttempts(req);
-    const session = issueSessionToken(user);
-    res.json({ user, ...session });
+    const session = issueSessionToken(demoUser);
+    res.json({ user: demoUser, ...session });
   } catch (err) {
     next(err);
   }

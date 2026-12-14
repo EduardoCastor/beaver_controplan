@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import type { AuthUser } from '../../types/erp';
+import { getEffectivePermissions } from '../../utils/permissions';
 
 export type ActivePage = 'overview' | 'dashboard' | 'orders' | 'products' | 'settings';
 
@@ -53,14 +54,26 @@ export function ErpShell({
 }: ErpShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const permissions = getEffectivePermissions(user);
 
-  const navItems: Array<{ id: ActivePage; label: string; icon: typeof BarChart3 }> = [
-    { id: 'overview', label: 'Visão Geral', icon: LayoutDashboard },
-    { id: 'dashboard', label: 'Dashboard de Vendas', icon: BarChart3 },
-    { id: 'orders', label: 'Pedidos de Venda', icon: ShoppingBag },
-    { id: 'products', label: 'Produtos', icon: Package },
-    { id: 'settings', label: 'Administração', icon: Settings },
+  const allNavItems: Array<{
+    id: ActivePage;
+    label: string;
+    icon: typeof BarChart3;
+    allowed: boolean;
+  }> = [
+    { id: 'overview', label: 'Visão Geral', icon: LayoutDashboard, allowed: permissions.overview },
+    { id: 'dashboard', label: 'Dashboard de Vendas', icon: BarChart3, allowed: permissions.dashboard },
+    { id: 'orders', label: 'Pedidos de Venda', icon: ShoppingBag, allowed: permissions.orders },
+    {
+      id: 'products',
+      label: 'Produtos',
+      icon: Package,
+      allowed: permissions.productsSales || permissions.productsStockPurchase,
+    },
+    { id: 'settings', label: 'Administração', icon: Settings, allowed: permissions.admin },
   ];
+  const navItems = allNavItems.filter((item) => item.allowed);
 
   function handleSelect(page: ActivePage) {
     onNavigate(page);
@@ -136,7 +149,9 @@ export function ErpShell({
             <div className="px-2.5 py-2 text-xs text-slate-500 dark:text-slate-400">
               <div className="font-medium text-slate-800 dark:text-slate-200 truncate">{user.name}</div>
               <div className="truncate">
-                {user.username} · {user.role === 'admin' ? 'Administrador' : user.role === 'gestor' ? 'Gestor' : 'Consulta'}
+                {user.groups && user.groups.length > 0
+                  ? `${user.username} · ${user.groups.join(', ')}`
+                  : `${user.username} · ${user.role === 'admin' ? 'Administrador' : user.role === 'gestor' ? 'Gestor' : 'Consulta'}`}
               </div>
             </div>
           )}
@@ -202,13 +217,15 @@ export function ErpShell({
             <span>
               <strong>Modo Demonstração:</strong> {sqlServerMessage || 'Exibindo dados ilustrativos para visualização neste ambiente.'}
             </span>
-            <button
-              type="button"
-              onClick={() => handleSelect('settings')}
-              className="font-medium underline underline-offset-2 hover:text-amber-950 dark:hover:text-white cursor-pointer whitespace-nowrap"
-            >
-              Verificar conexão em Administração
-            </button>
+            {permissions.admin && (
+              <button
+                type="button"
+                onClick={() => handleSelect('settings')}
+                className="font-medium underline underline-offset-2 hover:text-amber-950 dark:hover:text-white cursor-pointer whitespace-nowrap"
+              >
+                Verificar conexão em Administração
+              </button>
+            )}
           </div>
         )}
 

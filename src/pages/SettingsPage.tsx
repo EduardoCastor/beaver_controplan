@@ -13,6 +13,7 @@ interface SettingsPageProps {
   user: AuthUser;
   settings: AppSettings;
   catalogs: CatalogosMeta | null;
+  controplanEnabled?: boolean;
   onSettingsUpdated: (next: AppSettings) => void;
   onRefreshCatalogs: () => Promise<void>;
 }
@@ -31,6 +32,7 @@ export function SettingsPage({
   user,
   settings,
   catalogs,
+  controplanEnabled = false,
   onSettingsUpdated,
   onRefreshCatalogs,
 }: SettingsPageProps) {
@@ -46,6 +48,8 @@ export function SettingsPage({
     reachable: boolean;
     message: string;
     serverTime?: string;
+    controplanReachable?: boolean;
+    controplanMessage?: string;
   } | null>(null);
 
   const [users, setUsers] = useState<AuthUser[]>([]);
@@ -191,6 +195,11 @@ export function SettingsPage({
               ? sqlDiagnostic.message
               : catalogs?.sqlServerMessage || 'Verificando estado...'}
           </div>
+          {sqlDiagnostic?.controplanMessage && (
+            <div className="mt-1 text-slate-600 dark:text-slate-400">
+              <strong>Autenticação ControPlan:</strong> {sqlDiagnostic.controplanMessage}
+            </div>
+          )}
           {sqlDiagnostic?.serverTime && (
             <div className="mt-1 font-mono text-slate-500">
               Horário do servidor: {sqlDiagnostic.serverTime}
@@ -461,11 +470,29 @@ export function SettingsPage({
       {/* Usuários Autorizados */}
       {isAdmin && (
         <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Usuários Autorizados
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              Usuários e Permissões de Acesso
+            </h2>
+            {controplanEnabled && (
+              <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                Integrado ao ControPlan
+              </span>
+            )}
+          </div>
 
-          <form onSubmit={handleCreateUser} className="grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-end">
+          {controplanEnabled ? (
+            <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 space-y-1.5">
+              <p className="font-medium text-slate-900 dark:text-slate-100">
+                O ControPlan é a fonte oficial de usuários, senhas e grupos de acesso.
+              </p>
+              <p>
+                Novos funcionários, alterações de senha, mudanças de grupo ou exclusões de ex-colaboradores devem ser realizados diretamente no ControPlan e passam a valer imediatamente neste portal.
+              </p>
+            </div>
+          ) : (
+            <>
+              <form onSubmit={handleCreateUser} className="grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-end">
             <div>
               <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
                 Login
@@ -569,6 +596,8 @@ export function SettingsPage({
               </tbody>
             </table>
           </div>
+            </>
+          )}
         </section>
       )}
     </div>

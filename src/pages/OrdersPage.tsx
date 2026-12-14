@@ -30,6 +30,7 @@ import {
 interface OrdersPageProps {
   catalogs: CatalogosMeta | null;
   settings: AppSettings | null;
+  canExport?: boolean;
   initialPresetFilter?: Partial<OrderFilters> | null;
   onConsumePresetFilter?: () => void;
 }
@@ -61,6 +62,7 @@ const SITUACAO_TEXT_COLOR: Record<SituacaoCategoria, string> = {
 export function OrdersPage({
   catalogs,
   settings,
+  canExport = true,
   initialPresetFilter,
   onConsumePresetFilter,
 }: OrdersPageProps) {
@@ -220,16 +222,17 @@ export function OrdersPage({
           </p>
         </div>
 
-        <div className="relative">
-          <button
-            type="button"
-            disabled={exporting}
-            onClick={() => setExportOpen((v) => !v)}
-            className="h-9 px-3.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium inline-flex items-center gap-2 cursor-pointer whitespace-nowrap disabled:opacity-50"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>{exporting ? 'Gerando arquivo...' : 'Exportar Dados'}</span>
-          </button>
+        {canExport && (
+          <div className="relative">
+            <button
+              type="button"
+              disabled={exporting}
+              onClick={() => setExportOpen((v) => !v)}
+              className="h-9 px-3.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium inline-flex items-center gap-2 cursor-pointer whitespace-nowrap disabled:opacity-50"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>{exporting ? 'Gerando arquivo...' : 'Exportar Dados'}</span>
+            </button>
 
           {exportOpen && (
             <div className="absolute right-0 mt-1.5 w-64 z-30 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg p-1.5 text-xs">
@@ -277,7 +280,8 @@ export function OrdersPage({
               </button>
             </div>
           )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Painel de Filtros Combináveis */}

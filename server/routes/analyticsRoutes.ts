@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/auth.ts';
+import { requireAuth, requirePermission } from '../middleware/auth.ts';
 import {
   getCustomerHistoryAnalytics,
   getCustomersLastPurchasesAnalytics,
@@ -17,7 +17,7 @@ export const analyticsRouter = Router();
 
 analyticsRouter.use(requireAuth);
 
-analyticsRouter.get('/overview', async (req, res, next) => {
+analyticsRouter.get('/overview', requirePermission('overview'), async (req, res, next) => {
   try {
     const filters = parseAnalyticsFilters(req);
     const data = await getOverviewAnalytics(filters);
@@ -27,7 +27,7 @@ analyticsRouter.get('/overview', async (req, res, next) => {
   }
 });
 
-analyticsRouter.get('/sales', async (req, res, next) => {
+analyticsRouter.get('/sales', requirePermission('dashboard'), async (req, res, next) => {
   try {
     const filters = parseAnalyticsFilters(req);
     const data = await getSalesDashboardAnalytics(filters);
@@ -37,7 +37,7 @@ analyticsRouter.get('/sales', async (req, res, next) => {
   }
 });
 
-analyticsRouter.get('/customers/top', async (req, res, next) => {
+analyticsRouter.get('/customers/top', requirePermission('overview'), async (req, res, next) => {
   try {
     const filters = parseAnalyticsFilters(req);
     const data = await getTopCustomersAnalytics(filters);
@@ -47,7 +47,7 @@ analyticsRouter.get('/customers/top', async (req, res, next) => {
   }
 });
 
-analyticsRouter.get('/customers/last-purchases', async (req, res, next) => {
+analyticsRouter.get('/customers/last-purchases', requirePermission('overview'), async (req, res, next) => {
   try {
     const query = parseCustomerLastPurchasesQuery(req);
     const data = await getCustomersLastPurchasesAnalytics(query);
@@ -57,7 +57,7 @@ analyticsRouter.get('/customers/last-purchases', async (req, res, next) => {
   }
 });
 
-analyticsRouter.get('/customers/:clienteId/history', async (req, res, next) => {
+analyticsRouter.get('/customers/:clienteId/history', requirePermission('overview'), async (req, res, next) => {
   try {
     const clienteId = Number(req.params.clienteId);
     if (!Number.isInteger(clienteId) || clienteId <= 0) {

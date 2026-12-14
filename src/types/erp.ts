@@ -20,6 +20,20 @@ export type IntegracaoStatus =
 
 export type UserRole = 'admin' | 'gestor' | 'consulta';
 
+export type AuthSource = 'controplan' | 'local_emergency' | 'local_demo';
+
+export interface AppPermissions {
+  overview: boolean;
+  dashboard: boolean;
+  orders: boolean;
+  productsSales: boolean;
+  productsStockPurchase: boolean;
+  export: boolean;
+  admin: boolean;
+}
+
+export type PermissionKey = keyof AppPermissions;
+
 export interface AuthUser {
   id: string;
   username: string;
@@ -28,6 +42,12 @@ export interface AuthUser {
   role: UserRole;
   active: boolean;
   createdAt: string;
+  authSource?: AuthSource;
+  controplanUserId?: number;
+  groups?: string[];
+  permissions?: AppPermissions;
+  vendedorId?: number | null;
+  vendedorNome?: string | null;
 }
 
 export interface StatusCatalogoItem {

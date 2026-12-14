@@ -93,7 +93,7 @@ function buildAnalyticsQueryString(filters: AnalyticsFilters): string {
 
 export const apiClient = {
   getAuthStatus: () =>
-    apiRequest<{ setupRequired: boolean; appName: string }>('/api/auth/status'),
+    apiRequest<{ setupRequired: boolean; controplanEnabled?: boolean; appName: string }>('/api/auth/status'),
 
   setupAdmin: (payload: { username: string; name: string; password: string }) =>
     apiRequest<{ user: AuthUser; token: string; expiresAt: string }>('/api/auth/setup', {
@@ -227,8 +227,12 @@ export const apiClient = {
     }),
 
   testSqlConnection: () =>
-    apiRequest<{ configured: boolean; reachable: boolean; message: string; serverTime?: string }>(
-      '/api/admin/test-sql',
-      { method: 'POST' },
-    ),
+    apiRequest<{
+      configured: boolean;
+      reachable: boolean;
+      message: string;
+      serverTime?: string;
+      controplanReachable?: boolean;
+      controplanMessage?: string;
+    }>('/api/admin/test-sql', { method: 'POST' }),
 };

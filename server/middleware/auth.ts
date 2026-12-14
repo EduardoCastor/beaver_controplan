@@ -1,7 +1,14 @@
 import crypto from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { envConfig } from '../config/env.ts';
-import type { AuthUser, UserRole } from '../../src/types/erp.ts';
+import type {
+  AppPermissions,
+  AuthSource,
+  AuthUser,
+  PermissionKey,
+  UserRole,
+} from '../../src/types/erp.ts';
+import { getRoleFallbackPermissions, hasPermission } from '../../src/utils/permissions.ts';
 
 export interface AuthenticatedRequest extends Request {
   user?: AuthUser;
@@ -13,6 +20,12 @@ interface TokenPayload {
   name: string;
   email: string;
   role: UserRole;
+  authSource?: AuthSource;
+  controplanUserId?: number;
+  groups?: string[];
+  permissions?: AppPermissions;
+  vendedorId?: number | null;
+  vendedorNome?: string | null;
   exp: number;
 }
 
@@ -26,6 +39,12 @@ export function issueSessionToken(user: AuthUser): { token: string; expiresAt: s
     name: user.name,
     email: user.email,
     role: user.role,
+    authSource: user.authSource,
+    controplanUserId: user.controplanUserId,
+    groups: user.groups,
+    permissions: user.permissions,
+    vendedorId: user.vendedorId ?? null,
+    vendedorNome: user.vendedorNome ?? null,
     exp,
   };
   const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
@@ -62,6 +81,12 @@ export function verifySessionToken(token: string): AuthUser | null {
       role: payload.role,
       active: true,
       createdAt: '',
+      authSource: payload.authSource,
+      controplanUserId: payload.controplanUserId,
+      groups: Array.isArray(payload.groups) ? payload.groups : [],
+      permissions: payload.permissions || getRoleFallbackPermissions(payload.role),
+      vendedorId: payload.vendedorId ?? null,
+      vendedorNome: payload.vendedorNome ?? null,
     };
   } catch {
     return null;
@@ -84,12 +109,28 @@ export function requireAuth(req: AuthenticatedRequest, res: Response, next: Next
   next();
 }
 
+export function requirePermission(required: PermissionKey | PermissionKey[]) {
+  return (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      res.status(401).json({ error: 'Sessão não autenticada.' });
+      return;
+    }
+    if (!hasPermission(req.user, required)) {
+      res.status(403).json({
+        error: 'Você não possui permissão para acessar este módulo.',
+      });
+      return;
+    }
+    next();
+  };
+}
+
 export function requireAdmin(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
   if (!req.user) {
     res.status(401).json({ error: 'Sessão não autenticada.' });
     return;
   }
-  if (req.user.role !== 'admin') {
+  if (!hasPermission(req.user, 'admin')) {
     res.status(403).json({ error: 'Permissão negada. Apenas administradores podem alterar esta configuração.' });
     return;
   }

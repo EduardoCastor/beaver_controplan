@@ -10,6 +10,7 @@ import { testSqlConnection } from '../db/sqlServerClient.ts';
 import { requireAdmin, requireAuth } from '../middleware/auth.ts';
 import { HttpError } from '../middleware/errorHandler.ts';
 import { clearAnalyticsCache } from '../services/analyticsService.ts';
+import { checkControplanMenuReadAccess } from '../services/controplanAuthService.ts';
 import type { AppSettings, UserRole } from '../../src/types/erp.ts';
 
 export const adminRouter = Router();
@@ -96,7 +97,12 @@ adminRouter.patch('/users/:id', requireAdmin, (req, res, next) => {
 adminRouter.post('/test-sql', requireAdmin, async (_req, res, next) => {
   try {
     const diagnostic = await testSqlConnection();
-    res.json(diagnostic);
+    const controplan = diagnostic.reachable ? await checkControplanMenuReadAccess() : null;
+    res.json({
+      ...diagnostic,
+      controplanReachable: controplan?.reachable ?? false,
+      controplanMessage: controplan?.message,
+    });
   } catch (err) {
     next(err);
   }

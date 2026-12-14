@@ -1,122 +1,207 @@
 import React from 'react';
 import {
-  TrendingUp,
-  TrendingDown,
-  DollarSign,
   AlertTriangle,
-  FileText,
+  Building2,
   CreditCard,
-  ArrowUpRight,
-  ArrowDownRight,
-  Clock,
-  ShieldAlert,
+  DollarSign,
+  Landmark,
+  TrendingDown,
+  TrendingUp,
 } from 'lucide-react';
-import type { FinancialKpis } from '../../types/financial.ts';
+import type { StoreConfig } from '../../types/erp';
+import type { FinancialKpis } from '../../types/financial';
+import { formatCurrencyBRL } from '../../utils/formatters';
+import { OverviewComparisonChart, OverviewStoreBreakdownChart } from './FinancialCharts';
+import { FinancialPeriodBar } from './FinancialPeriodBar';
+import { FinancialErrorState, FinancialUnconfiguredNotice } from './FinancialStateFeedback';
 
 interface OverviewTabProps {
   kpis: FinancialKpis | null;
   loading: boolean;
+  error: unknown;
+  filters: {
+    lojaId?: number;
+    startDate?: string;
+    endDate?: string;
+  };
+  lojas: StoreConfig[];
+  allowedTabIds: string[];
+  onChangeFilters: (next: { lojaId?: number; startDate?: string; endDate?: string }) => void;
+  onResetFilters: () => void;
+  onRetry: () => void;
   onNavigate: (tab: string) => void;
 }
 
-export const FinancialOverviewTab: React.FC<OverviewTabProps> = ({ kpis, loading, onNavigate }) => {
-  const formatCurrency = (val: number) =>
-    new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val || 0);
-
-  if (loading && !kpis) {
-    return (
-      <div className="p-12 text-center text-slate-500 font-medium">
-        Carregando visão geral financeira...
-      </div>
-    );
-  }
+export const FinancialOverviewTab: React.FC<OverviewTabProps> = ({
+  kpis,
+  loading,
+  error,
+  filters,
+  lojas,
+  allowedTabIds,
+  onChangeFilters,
+  onResetFilters,
+  onRetry,
+  onNavigate,
+}) => {
+  const canNavigate = (tab: string) => allowedTabIds.includes(tab);
 
   const kpiCards = [
     {
       title: 'Contas a Receber (Em Aberto)',
-      value: formatCurrency(kpis?.totalReceivableOpen || 0),
-      subtext: `Vencidos: ${formatCurrency(kpis?.totalReceivableOverdue || 0)}`,
+      value: formatCurrencyBRL(kpis?.totalReceivableOpen || 0),
+      subtext: `A vencer: ${formatCurrencyBRL(kpis?.totalReceivableUpcoming || 0)} · Vencido: ${formatCurrencyBRL(kpis?.totalReceivableOverdue || 0)}`,
       icon: DollarSign,
-      color: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+      color: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900',
       tab: 'receivable',
     },
     {
+      title: 'Contas a Receber Vencido',
+      value: formatCurrencyBRL(kpis?.totalReceivableOverdue || 0),
+      subtext: `${kpis?.delinquentClientsCount || 0} cliente(s) com títulos vencidos`,
+      icon: AlertTriangle,
+      color: 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900',
+      tab: 'delinquency',
+    },
+    {
       title: 'Contas a Pagar (Em Aberto)',
-      value: formatCurrency(kpis?.totalPayableOpen || 0),
-      subtext: `Vencidos: ${formatCurrency(kpis?.totalPayableOverdue || 0)}`,
+      value: formatCurrencyBRL(kpis?.totalPayableOpen || 0),
+      subtext: `A vencer: ${formatCurrencyBRL(kpis?.totalPayableUpcoming || 0)} · Vencido: ${formatCurrencyBRL(kpis?.totalPayableOverdue || 0)}`,
       icon: CreditCard,
-      color: 'bg-amber-50 text-amber-600 border-amber-100',
+      color: 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-900',
       tab: 'payable',
     },
     {
-      title: 'Entradas Realizadas (Mês)',
-      value: formatCurrency(kpis?.realizedInflowMonth || 0),
-      subtext: 'Liquidadas no período atual',
+      title: 'Contas a Pagar Vencido',
+      value: formatCurrencyBRL(kpis?.totalPayableOverdue || 0),
+      subtext: `${kpis?.openSuppliersCount || 0} fornecedor(es) com saldo em aberto`,
+      icon: Building2,
+      color: 'bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 border-red-200 dark:border-red-900',
+      tab: 'suppliers',
+    },
+    {
+      title: 'Entradas Realizadas (Período)',
+      value: formatCurrencyBRL(kpis?.realizedInflowMonth || 0),
+      subtext: 'Baixas de recebimentos por data de pagamento',
       icon: TrendingUp,
-      color: 'bg-blue-50 text-blue-600 border-blue-100',
+      color: 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-900',
       tab: 'cashflow',
     },
     {
-      title: 'Saídas Realizadas (Mês)',
-      value: formatCurrency(kpis?.realizedOutflowMonth || 0),
-      subtext: 'Baixadas no período atual',
+      title: 'Saídas Realizadas (Período)',
+      value: formatCurrencyBRL(kpis?.realizedOutflowMonth || 0),
+      subtext: 'Baixas de pagamentos por data de pagamento',
       icon: TrendingDown,
-      color: 'bg-rose-50 text-rose-600 border-rose-100',
+      color: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700',
       tab: 'cashflow',
     },
     {
       title: 'Saldo Consolidado (Caixa & Bancos)',
-      value: formatCurrency(kpis?.cashAndBankBalance || 0),
-      subtext: 'Contas ativas integradas',
-      icon: FileText,
-      color: 'bg-indigo-50 text-indigo-600 border-indigo-100',
+      value: formatCurrencyBRL(kpis?.cashAndBankBalance || 0),
+      subtext: 'Contas bancárias e caixas ativos integrados',
+      icon: Landmark,
+      color: 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-900',
       tab: 'cashflow',
     },
     {
-      title: 'Clientes Inadimplentes',
-      value: `${kpis?.delinquentClientsCount || 0} clientes`,
-      subtext: 'Com títulos em atraso',
-      icon: AlertTriangle,
-      color: 'bg-red-50 text-red-600 border-red-100',
-      tab: 'delinquency',
+      title: 'Fornecedores com Pendências',
+      value: `${kpis?.openSuppliersCount || 0} fornecedor(es)`,
+      subtext: `Total em aberto: ${formatCurrencyBRL(kpis?.totalPayableOpen || 0)}`,
+      icon: Building2,
+      color: 'bg-orange-50 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 border-orange-200 dark:border-orange-900',
+      tab: 'suppliers',
     },
   ];
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {kpiCards.map((card, idx) => {
-          const Icon = card.icon;
-          return (
-            <div
-              key={idx}
-              onClick={() => onNavigate(card.tab)}
-              className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition cursor-pointer flex flex-col justify-between"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-sm font-semibold text-slate-600">{card.title}</span>
-                <div className={`p-3 rounded-xl border ${card.color}`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-slate-900 tracking-tight">{card.value}</div>
-                <div className="text-xs font-medium text-slate-500 mt-1">{card.subtext}</div>
-              </div>
-            </div>
-          );
-        })}
+      <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+        <div className="text-xs text-slate-500 dark:text-slate-400">
+          O período abaixo filtra as entradas e saídas realizadas (por data de pagamento); saldos em aberto, vencidos e caixa/bancos refletem a posição atual da(s) loja(s) selecionada(s).
+        </div>
+        <FinancialPeriodBar
+          startDate={filters.startDate}
+          endDate={filters.endDate}
+          lojaId={filters.lojaId}
+          lojas={lojas}
+          onChangeDates={(d) => onChangeFilters({ ...filters, ...d })}
+          onChangeLojaId={(lojaId) => onChangeFilters({ ...filters, lojaId })}
+          onClearAll={onResetFilters}
+        />
       </div>
 
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-        <h3 className="text-lg font-bold text-slate-900 mb-2">Resumo Executivo da Gestão Financeira</h3>
-        <p className="text-sm text-slate-600 leading-relaxed">
-          Este módulo apresenta em tempo real as informações extraídas diretamente do banco de dados do ControPlan.
-          Todas as movimentações respeitam rigorosamente a separação entre valores realizados (baixas e liquidações)
-          e projeções de títulos a vencer. Utilize os menus acima para navegar detalhadamente entre Contas a Pagar,
-          Contas a Receber, Fluxo de Caixa, Inadimplência e Fornecedores.
-        </p>
-      </div>
+      {kpis && !kpis.sqlServerConfigured && <FinancialUnconfiguredNotice message={kpis.message} />}
+
+      {Boolean(error) && <FinancialErrorState error={error} onRetry={onRetry} />}
+
+      {loading && !kpis ? (
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center text-sm text-slate-500 dark:text-slate-400 font-medium">
+          Carregando visão geral financeira...
+        </div>
+      ) : !error ? (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            {kpiCards.map((card) => {
+              const Icon = card.icon;
+              const clickable = canNavigate(card.tab);
+              return (
+                <button
+                  key={card.title}
+                  type="button"
+                  disabled={!clickable}
+                  onClick={() => clickable && onNavigate(card.tab)}
+                  className={`text-left bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between transition ${
+                    clickable ? 'hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700 cursor-pointer' : 'cursor-default'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-3 mb-3">
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">{card.title}</span>
+                    <div className={`p-2.5 rounded-xl border ${card.color}`}>
+                      <Icon className="w-4 h-4" />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight tabular-nums">
+                      {card.value}
+                    </div>
+                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
+                      {card.subtext}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {kpis && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                    Comparativo Financeiro Consolidado
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Carteira aberta e vencida confrontada com realizações do período.
+                  </p>
+                </div>
+                <OverviewComparisonChart kpis={kpis} />
+              </div>
+
+              <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                    Posição em Aberto por Loja
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Distribuição entre Contas a Receber e Contas a Pagar em aberto por unidade.
+                  </p>
+                </div>
+                <OverviewStoreBreakdownChart stores={kpis.storeBreakdown} />
+              </div>
+            </div>
+          )}
+        </>
+      ) : null}
     </div>
   );
 };

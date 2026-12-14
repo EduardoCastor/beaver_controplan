@@ -210,7 +210,13 @@ export default function App() {
         />
       )}
 
-      {activePage === 'financial' && hasAnyFinancialPermission(permissions) && <FinancialPage />}
+      {activePage === 'financial' && hasAnyFinancialPermission(permissions) && (
+        <FinancialPage
+          permissions={permissions}
+          catalogs={catalogs}
+          timezone={settings?.timezone || 'America/Sao_Paulo'}
+        />
+      )}
 
       {activePage === 'settings' && permissions.admin && settings && (
         <SettingsPage

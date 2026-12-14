@@ -6,6 +6,7 @@ import { OrdersPage } from './pages/OrdersPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { FinancialPage } from './pages/FinancialPage';
 import { apiClient, setAuthToken } from './services/apiClient';
 import type {
   AnalyticsFilters,
@@ -15,7 +16,7 @@ import type {
   OrderFilters,
 } from './types/erp';
 import { getDateInputValue } from './utils/formatters';
-import { getEffectivePermissions, getFirstAllowedPage } from './utils/permissions';
+import { getEffectivePermissions, getFirstAllowedPage, hasAnyFinancialPermission } from './utils/permissions';
 
 function createInitialAnalyticsFilters(): AnalyticsFilters {
   return {
@@ -102,6 +103,7 @@ export default function App() {
     if (page === 'dashboard' && !permissions.dashboard) return;
     if (page === 'orders' && !permissions.orders) return;
     if (page === 'products' && !permissions.productsSales && !permissions.productsStockPurchase) return;
+    if (page === 'financial' && !hasAnyFinancialPermission(permissions)) return;
     if (page === 'settings' && !permissions.admin) return;
     setActivePage(page);
   }
@@ -207,6 +209,8 @@ export default function App() {
           onSaveDefaultBillingStatuses={handleSaveDefaultBillingStatuses}
         />
       )}
+
+      {activePage === 'financial' && hasAnyFinancialPermission(permissions) && <FinancialPage />}
 
       {activePage === 'settings' && permissions.admin && settings && (
         <SettingsPage

@@ -313,13 +313,14 @@ export function hasPermission(
   return list.some((k) => perms[k]);
 }
 
-export type AppPageId = 'overview' | 'dashboard' | 'orders' | 'products' | 'settings';
+export type AppPageId = 'overview' | 'dashboard' | 'orders' | 'products' | 'financial' | 'settings';
 
 export function getFirstAllowedPage(permissions: AppPermissions): AppPageId {
   if (permissions.overview) return 'overview';
   if (permissions.dashboard) return 'dashboard';
   if (permissions.orders) return 'orders';
   if (permissions.productsSales || permissions.productsStockPurchase) return 'products';
+  if (hasAnyFinancialPermission(permissions)) return 'financial';
   if (permissions.admin) return 'settings';
   return 'overview';
 }

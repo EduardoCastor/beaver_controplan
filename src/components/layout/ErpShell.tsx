@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Database,
+  DollarSign,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -15,9 +16,9 @@ import {
   X,
 } from 'lucide-react';
 import type { AuthUser } from '../../types/erp';
-import { getEffectivePermissions } from '../../utils/permissions';
+import { getEffectivePermissions, hasAnyFinancialPermission } from '../../utils/permissions';
 
-export type ActivePage = 'overview' | 'dashboard' | 'orders' | 'products' | 'settings';
+export type ActivePage = 'overview' | 'dashboard' | 'orders' | 'products' | 'financial' | 'settings';
 
 interface ErpShellProps {
   appName: string;
@@ -37,6 +38,7 @@ const PAGE_TITLES: Record<ActivePage, string> = {
   dashboard: 'Dashboard de Vendas',
   orders: 'Pedidos de Venda',
   products: 'Produtos',
+  financial: 'Gestão Financeira',
   settings: 'Administração',
 };
 
@@ -70,6 +72,12 @@ export function ErpShell({
       label: 'Produtos',
       icon: Package,
       allowed: permissions.productsSales || permissions.productsStockPurchase,
+    },
+    {
+      id: 'financial',
+      label: 'Gestão Financeira',
+      icon: DollarSign,
+      allowed: hasAnyFinancialPermission(permissions),
     },
     { id: 'settings', label: 'Administração', icon: Settings, allowed: permissions.admin },
   ];

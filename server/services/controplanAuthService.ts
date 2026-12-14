@@ -126,7 +126,7 @@ const defaultControplanGateway: ControplanDataGateway = {
       .query<{ GrupoId: number; Nome: string }>(`
         SELECT
           g.GrupoId,
-          RTRIM(g.Nome) AS Nome
+          RTRIM(g.Ds_Grupo) AS Nome
         FROM Menu.dbo.UsuarioGrupo ug
         INNER JOIN Menu.dbo.Grupo g ON g.GrupoId = ug.GrupoId
         WHERE ug.UsuarioId = @usuarioId

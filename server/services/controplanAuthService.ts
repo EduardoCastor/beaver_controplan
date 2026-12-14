@@ -265,14 +265,17 @@ export async function checkControplanMenuReadAccess(): Promise<{
 }> {
   try {
     const pool = await getSqlPool();
-    const res = await pool.request().query<{ total: number }>(
-      'SELECT COUNT(*) AS total FROM Menu.dbo.Usuario;',
-    );
+    const res = await pool.request().query<{ total: number }>(`
+      SELECT
+        (SELECT COUNT(*) FROM Menu.dbo.Usuario) AS total,
+        (SELECT COUNT(*) FROM Menu.dbo.UsuarioGrupo) AS totalGruposUsuario,
+        (SELECT COUNT(*) FROM Menu.dbo.Grupo) AS totalGrupos;
+    `);
     const total = Number(res.recordset[0]?.total ?? 0);
     return {
       reachable: true,
       userCount: total,
-      message: `Integração ControPlan ativa (${total} usuários cadastrados).`,
+      message: `Integração ControPlan ativa (${total} usuários cadastrados com acesso às tabelas de grupos).`,
     };
   } catch (err) {
     const raw = err instanceof Error ? err.message.split('\n')[0] : 'Erro de permissão ou conexão';

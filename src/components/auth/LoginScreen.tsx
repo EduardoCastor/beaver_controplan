@@ -2,12 +2,13 @@ import { useState, type FormEvent } from 'react';
 import { Lock, ShieldCheck, UserCheck } from 'lucide-react';
 import { apiClient, setAuthToken } from '../../services/apiClient';
 import type { AuthUser } from '../../types/erp';
+import { isTvRoute } from '../../utils/tvSession';
 
 interface LoginScreenProps {
   setupRequired: boolean;
   controplanEnabled: boolean;
   appName: string;
-  onAuthenticated: (user: AuthUser) => void;
+  onAuthenticated: (user: AuthUser, session?: { token: string; expiresAt: string }) => void;
 }
 
 export function LoginScreen({
@@ -47,7 +48,7 @@ export function LoginScreen({
 
       setAuthToken(response.token);
       setIsSetupMode(false);
-      onAuthenticated(response.user);
+      onAuthenticated(response.user, { token: response.token, expiresAt: response.expiresAt });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Falha na autenticação.');
     } finally {
@@ -68,6 +69,11 @@ export function LoginScreen({
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 ALTERNATIVA (Loja 1) · OPD (Loja 2) · Inteligência Comercial
               </p>
+              {isTvRoute() && (
+                <p className="mt-2 text-xs font-medium text-sky-700 dark:text-sky-300">
+                  Depois do login, esta janela abre o painel da TV.
+                </p>
+              )}
             </div>
           </div>
         </div>

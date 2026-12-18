@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Monitor,
   Moon,
   Package,
   Settings,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { AuthUser } from '../../types/erp';
 import { getEffectivePermissions, hasAnyFinancialPermission } from '../../utils/permissions';
+import { openTvRoute } from '../../utils/tvSession';
 
 export type ActivePage = 'overview' | 'dashboard' | 'orders' | 'products' | 'financial' | 'settings';
 
@@ -209,6 +211,14 @@ export function ErpShell({
                 ? 'Base da Empresa (Somente Leitura)'
                 : 'Modo Demonstração'}
             </span>
+            <button
+              type="button"
+              onClick={openTvRoute}
+              className="hidden sm:inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            >
+              <Monitor className="w-4 h-4" />
+              Painel da TV
+            </button>
             <button
               type="button"
               onClick={onToggleDarkMode}

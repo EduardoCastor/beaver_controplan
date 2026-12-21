@@ -26,10 +26,71 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes tv-row-in {
+  0% { background-color: rgba(52, 211, 153, 0.38); }
+  100% { background-color: transparent; }
+}
+
+.tv-row-fresh {
+  animation: tv-row-in 8s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.tv-board {
+  background: #07111f;
+  color: #fff;
+}
+
+.tv-board[data-theme="light"] {
+  background: #f1f5f9;
+  color: #0f172a;
+  color-scheme: light;
+}
+
+.tv-board[data-theme="light"] [class~="bg-[#0d1b30]"] {
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.08);
+}
+
+.tv-board[data-theme="light"] :is([class~="border-white/8"], [class~="border-white/6"], [class~="border-white/10"]) {
+  border-color: #cbd5e1;
+}
+
+.tv-board[data-theme="light"] :is([class~="bg-white/8"], [class~="bg-white/14"]) {
+  background: #e2e8f0;
+}
+
+.tv-board[data-theme="light"] [class~="hover:bg-white/14"]:hover {
+  background: #cbd5e1;
+}
+
+.tv-board[data-theme="light"] :is([class~="text-slate-400"], [class~="text-slate-500"]) {
+  color: #475569;
+}
+
+.tv-board[data-theme="light"] :is([class~="text-slate-200"], [class~="text-slate-300"]) {
+  color: #334155;
+}
+
+.tv-board[data-theme="light"] [class~="text-sky-200"] {
+  color: #075985;
+}
+
+.tv-board[data-theme="light"] :is([class~="text-emerald-200"], [class~="text-emerald-300"]) {
+  color: #065f46;
+}
+
+.tv-board[data-theme="light"] :is([class~="text-amber-100"], [class~="text-amber-200"]) {
+  color: #92400e;
+}
+
+.tv-board[data-theme="light"] :is([class~="text-rose-200"], [class~="text-rose-300"], [class~="text-red-100"]) {
+  color: #991b1b;
 }

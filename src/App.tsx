@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { LoginScreen } from './components/auth/LoginScreen';
 import { type ActivePage, ErpShell } from './components/layout/ErpShell';
 import { DashboardPage } from './pages/DashboardPage';
@@ -7,7 +7,8 @@ import { OverviewPage } from './pages/OverviewPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { FinancialPage } from './pages/FinancialPage';
-import { apiClient, setAuthToken } from './services/apiClient';
+import { TvBoardPage } from './pages/TvBoardPage';
+import { apiClient, getAuthToken, setAuthToken } from './services/apiClient';
 import type {
   AnalyticsFilters,
   AppSettings,
@@ -17,6 +18,7 @@ import type {
 } from './types/erp';
 import { getDateInputValue } from './utils/formatters';
 import { getEffectivePermissions, getFirstAllowedPage, hasAnyFinancialPermission } from './utils/permissions';
+import { clearTvSession, isTvRoute, readTvSession, saveTvSession } from './utils/tvSession';
 
 function createInitialAnalyticsFilters(): AnalyticsFilters {
   return {
@@ -42,14 +44,21 @@ export default function App() {
   const [catalogs, setCatalogs] = useState<CatalogosMeta | null>(null);
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [darkMode, setDarkMode] = useState(false);
+  const [tvMode, setTvMode] = useState(() => isTvRoute());
   const [presetOrdersFilter, setPresetOrdersFilter] = useState<Partial<OrderFilters> | null>(null);
   const [analyticsFilters, setAnalyticsFilters] = useState<AnalyticsFilters>(() =>
     createInitialAnalyticsFilters(),
   );
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', darkMode);
-  }, [darkMode]);
+    document.documentElement.classList.toggle('dark', tvMode || darkMode);
+  }, [darkMode, tvMode]);
+
+  useEffect(() => {
+    const syncTvRoute = () => setTvMode(isTvRoute());
+    window.addEventListener('hashchange', syncTvRoute);
+    return () => window.removeEventListener('hashchange', syncTvRoute);
+  }, []);
 
   useEffect(() => {
     async function init() {
@@ -58,6 +67,29 @@ export default function App() {
         setSetupRequired(status.setupRequired);
         setControplanEnabled(Boolean(status.controplanEnabled));
         setAppName(status.appName);
+
+        if (isTvRoute()) {
+          const saved = readTvSession();
+          if (saved) {
+            setAuthToken(saved.token);
+            try {
+              const me = await apiClient.getMe();
+              setUser(me.user);
+              try {
+                const [catRes, setRes] = await Promise.all([apiClient.getCatalogs(), apiClient.getSettings()]);
+                setCatalogs(catRes);
+                setSettings(setRes.settings);
+                setAppName(setRes.settings.appName);
+                setDarkMode(setRes.settings.darkModeDefault);
+              } catch {
+                // O painel segue com o fuso padrão se os catálogos não carregarem.
+              }
+            } catch {
+              clearTvSession();
+              setAuthToken(null);
+            }
+          }
+        }
       } catch {
         // fallback mantém valores padrão
       } finally {
@@ -66,6 +98,12 @@ export default function App() {
     }
     void init();
   }, []);
+
+  useEffect(() => {
+    if (!tvMode || !user) return;
+    const token = getAuthToken();
+    if (token) saveTvSession(token);
+  }, [tvMode, user]);
 
   async function loadWorkspaceData() {
     const [catRes, setRes] = await Promise.all([apiClient.getCatalogs(), apiClient.getSettings()]);
@@ -80,7 +118,11 @@ export default function App() {
     setCatalogs(catRes);
   }
 
-  function handleAuthenticated(loggedUser: AuthUser) {
+  function handleAuthenticated(
+    loggedUser: AuthUser,
+    session?: { token: string; expiresAt: string },
+  ) {
+    if (session && isTvRoute()) saveTvSession(session.token, session.expiresAt);
     const perms = getEffectivePermissions(loggedUser);
     setUser(loggedUser);
     setSetupRequired(false);
@@ -88,13 +130,14 @@ export default function App() {
     void loadWorkspaceData();
   }
 
-  function handleLogout() {
+  const handleLogout = useCallback(() => {
+    clearTvSession();
     setAuthToken(null);
     setUser(null);
     setCatalogs(null);
     setSettings(null);
     setActivePage('overview');
-  }
+  }, []);
 
   const permissions = getEffectivePermissions(user);
 
@@ -134,6 +177,17 @@ export default function App() {
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center text-sm text-slate-600 dark:text-slate-400">
         Inicializando Central de Pedidos...
       </div>
+    );
+  }
+
+  if (user && tvMode) {
+    return (
+      <TvBoardPage
+        appName={settings?.appName || appName}
+        timezone={settings?.timezone || 'America/Sao_Paulo'}
+        permissions={permissions}
+        onSessionExpired={handleLogout}
+      />
     );
   }
 
